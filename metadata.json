@@ -1,0 +1,6 @@
+{
+  "name": "Offscreen",
+  "description": "Live More, Scroll Less — discover free, all-ages real-world activities, unplug with Present Mode, and collect offline memories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
