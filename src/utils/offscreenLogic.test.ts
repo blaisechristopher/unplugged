@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILT_IN_ACTIVITIES, FIELD_RANKS, FIELD_STAMPS } from '../data/activities';
+import { QUESTS_BATCH_1 } from '../data/questsBatch1';
 import {
   calculateSessionXp,
   calculateStreakDays,
@@ -19,8 +20,17 @@ import {
 } from './offscreenLogic';
 import type { MemoryEntry, VibeCategory, WhereLocation } from '../types/offscreen';
 
-test('BUILT_IN_ACTIVITIES has 250 unique activities with no car references and balanced Where x Vibe combos', () => {
-  assert.ok(BUILT_IN_ACTIVITIES.length >= 250, `Expected >= 250, got ${BUILT_IN_ACTIVITIES.length}`);
+test('BUILT_IN_ACTIVITIES has 500 unique activities (including 250 in QUESTS_BATCH_1) with no car references and balanced Where x Vibe combos', () => {
+  assert.equal(QUESTS_BATCH_1.length, 250, `Expected 250 in QUESTS_BATCH_1, got ${QUESTS_BATCH_1.length}`);
+  assert.equal(BUILT_IN_ACTIVITIES.length, 500, `Expected 500 total, got ${BUILT_IN_ACTIVITIES.length}`);
+
+  QUESTS_BATCH_1.forEach((q, idx) => {
+    const expectedId = `b1-${String(idx + 1).padStart(3, '0')}`;
+    assert.equal(q.id, expectedId);
+    assert.equal(q.where, 'At Home');
+    assert.ok(q.vibe === 'Creative' || q.vibe === 'Cozy Solo', `Unexpected vibe ${q.vibe} on ${q.id}`);
+    assert.ok(q.durationMinutes >= 5 && q.durationMinutes <= 120);
+  });
 
   const ids = new Set(BUILT_IN_ACTIVITIES.map((a) => a.id));
   assert.equal(ids.size, BUILT_IN_ACTIVITIES.length);

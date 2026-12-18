@@ -4,8 +4,8 @@ import { buildWavyArcPath, getStaggerDelay, getTabDirection } from './motion';
 
 test('getTabDirection returns forward, backward, or 0 for tabs', () => {
   assert.equal(getTabDirection('quest', 'timer'), 1);
-  assert.equal(getTabDirection('quest', 'bucket'), 1);
-  assert.equal(getTabDirection('bucket', 'quest'), -1);
+  assert.equal(getTabDirection('quest', 'explore'), 1);
+  assert.equal(getTabDirection('explore', 'quest'), -1);
   assert.equal(getTabDirection('scrapbook', 'timer'), -1);
   assert.equal(getTabDirection('timer', 'timer'), 0);
 });

@@ -131,10 +131,12 @@ export function computeOfflineStats(
  * - 10 XP per 10 minutes offscreen (rounded up to nearest 10-min block for fair partial sessions, min 10 XP)
  * - +50 XP quest completion bonus
  * - 1.25x streak multiplier when on a 3+ day streak
+ * - +25% Co-op group bonus when completing a friends-only meetup
  */
 export function calculateSessionXp(
   durationMinutes: number,
   streakDays: number,
+  isCoopSession = false,
 ): XpBreakdown {
   const safeMinutes = Math.max(1, Math.round(durationMinutes));
   const timeXp = Math.ceil(safeMinutes / 10) * 10;
@@ -142,14 +144,17 @@ export function calculateSessionXp(
   const baseTotal = timeXp + questBonusXp;
   const hasStreakBonus = streakDays >= 3;
   const streakMultiplier = hasStreakBonus ? 1.25 : 1;
-  const totalXp = hasStreakBonus ? Math.round(baseTotal * 1.25) : baseTotal;
-  const streakBonusXp = totalXp - baseTotal;
+  const afterStreak = hasStreakBonus ? Math.round(baseTotal * 1.25) : baseTotal;
+  const streakBonusXp = afterStreak - baseTotal;
+  const coopBonusXp = isCoopSession ? Math.round(afterStreak * 0.25) : 0;
+  const totalXp = afterStreak + coopBonusXp;
 
   return {
     timeXp,
     questBonusXp,
     streakMultiplier,
     streakBonusXp,
+    coopBonusXp,
     totalXp,
   };
 }
@@ -234,7 +239,11 @@ export function evaluateUnlockedBadges(params: {
     (m) => m.vibe === 'Outdoors' || m.where === 'Outside' || (m.where as string) === 'Walk / Bike',
   ).length;
   const socialCount = memories.filter(
-    (m) => m.where === 'With Friends' || m.vibe === 'Social',
+    (m) =>
+      m.where === 'With Friends' ||
+      m.vibe === 'Social' ||
+      Boolean(m.coopBonusApplied) ||
+      Boolean(m.coopFriendUids && m.coopFriendUids.length > 0),
   ).length;
   const cozyCount = memories.filter((m) => m.vibe === 'Cozy Solo').length;
   const hasLongSession = memories.some((m) => m.durationMinutes >= 60);
@@ -282,7 +291,10 @@ export function deriveInitialProgression(
 ): ProgressionState {
   const streak = calculateStreakDays(memories, now);
   const totalXp = memories.reduce((sum, mem) => {
-    return sum + calculateSessionXp(mem.durationMinutes, streak).totalXp;
+    const isCoop = Boolean(
+      mem.coopBonusApplied || (mem.coopFriendUids && mem.coopFriendUids.length > 0),
+    );
+    return sum + calculateSessionXp(mem.durationMinutes, streak, isCoop).totalXp;
   }, 0);
   const rankInfo = getRankProgress(totalXp);
   const { unlockedBadges } = evaluateUnlockedBadges({

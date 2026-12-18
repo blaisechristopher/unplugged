@@ -179,6 +179,7 @@ export function createEmptySnapshot(): PersistedUserSnapshot {
     bucketList: [],
     progression: { xp: 0, level: 1, unlockedBadges: {} },
     workspace: { ...DEFAULT_WORKSPACE_STATE },
+    landmarkStamps: [],
   };
 }
 
@@ -221,6 +222,7 @@ export function loadDemoSnapshot(): PersistedUserSnapshot {
     bucketList,
     progression,
     workspace: { ...DEFAULT_WORKSPACE_STATE },
+    landmarkStamps: [],
   };
 
   saveLocalUserSnapshot(DEMO_USER.uid, seeded);

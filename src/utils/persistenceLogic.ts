@@ -3,6 +3,8 @@ import type {
   AppTab,
   BucketCategory,
   BucketItem,
+  GymCategory,
+  LandmarkStamp,
   MemoryEntry,
   MoodId,
   PersistedUserSnapshot,
@@ -16,7 +18,17 @@ import type {
   WhereLocation,
 } from '../types/offscreen';
 
-const VALID_TABS: AppTab[] = ['quest', 'timer', 'scrapbook', 'bucket', 'friends'];
+const VALID_TABS: AppTab[] = ['quest', 'explore', 'timer', 'scrapbook', 'bucket', 'friends'];
+const VALID_GYM_CATEGORIES: GymCategory[] = [
+  'Park',
+  'Library',
+  'Museum',
+  'Viewpoint',
+  'Garden',
+  'Waterfront',
+  'Trail',
+  'Nature Reserve',
+];
 const VALID_VIBES: VibeCategory[] = ['Creative', 'Outdoors', 'Social', 'Cozy Solo', 'Active'];
 const VALID_TIME_FILTERS: TimeFilter[] = ['All', 'very-quick', 'quick', 'standard', 'deep-dive'];
 const VALID_MOODS: MoodId[] = ['calm', 'energized', 'inspired', 'connected', 'proud'];
@@ -155,22 +167,85 @@ export function normalizeMemories(raw: unknown): MemoryEntry[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-    .map((item, idx) => ({
-      id: typeof item.id === 'string' && item.id ? item.id : `mem-${idx}`,
-      activityTitle: String(item.activityTitle ?? ''),
-      where: normalizeWhereLocation(item.where),
-      vibe: normalizeVibe(item.vibe),
-      durationMinutes:
-        typeof item.durationMinutes === 'number' && Number.isFinite(item.durationMinutes)
-          ? Math.max(1, Math.round(item.durationMinutes))
-          : 20,
-      mood: VALID_MOODS.includes(item.mood as MoodId) ? (item.mood as MoodId) : 'calm',
-      note: String(item.note ?? ''),
-      completedAt:
-        typeof item.completedAt === 'string' ? item.completedAt : new Date().toISOString(),
-      isCustomQuest: Boolean(item.isCustomQuest),
-    }))
+    .map((item, idx) => {
+      const base: MemoryEntry = {
+        id: typeof item.id === 'string' && item.id ? item.id : `mem-${idx}`,
+        activityTitle: String(item.activityTitle ?? ''),
+        where: normalizeWhereLocation(item.where),
+        vibe: normalizeVibe(item.vibe),
+        durationMinutes:
+          typeof item.durationMinutes === 'number' && Number.isFinite(item.durationMinutes)
+            ? Math.max(1, Math.round(item.durationMinutes))
+            : 20,
+        mood: VALID_MOODS.includes(item.mood as MoodId) ? (item.mood as MoodId) : 'calm',
+        note: String(item.note ?? ''),
+        completedAt:
+          typeof item.completedAt === 'string' ? item.completedAt : new Date().toISOString(),
+        isCustomQuest: Boolean(item.isCustomQuest),
+      };
+      if (typeof item.coopMeetupId === 'string' && item.coopMeetupId) {
+        base.coopMeetupId = item.coopMeetupId;
+      }
+      if (Array.isArray(item.coopFriendUids)) {
+        base.coopFriendUids = item.coopFriendUids.filter(
+          (u): u is string => typeof u === 'string' && u.length > 0,
+        );
+      }
+      if (Array.isArray(item.coopFriendNames)) {
+        base.coopFriendNames = item.coopFriendNames.filter(
+          (n): n is string => typeof n === 'string' && n.length > 0,
+        );
+      }
+      if (item.coopBonusApplied === true) {
+        base.coopBonusApplied = true;
+      }
+      if (typeof item.gymOsmId === 'string' && item.gymOsmId) {
+        base.gymOsmId = item.gymOsmId;
+      }
+      if (typeof item.gymName === 'string' && item.gymName) {
+        base.gymName = item.gymName;
+      }
+      if (VALID_GYM_CATEGORIES.includes(item.gymCategory as GymCategory)) {
+        base.gymCategory = item.gymCategory as GymCategory;
+      }
+      if (typeof item.gymXpAwarded === 'number' && Number.isFinite(item.gymXpAwarded)) {
+        base.gymXpAwarded = Math.max(0, Math.round(item.gymXpAwarded));
+      }
+      return base;
+    })
     .filter((item) => item.activityTitle.trim().length > 0);
+}
+
+export function normalizeLandmarkStamps(raw: unknown): LandmarkStamp[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: LandmarkStamp[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const osmId = typeof obj.osmId === 'string' ? obj.osmId.trim() : '';
+    const gymName = typeof obj.gymName === 'string' ? obj.gymName.trim() : '';
+    if (!osmId || !gymName || seen.has(osmId)) continue;
+    seen.add(osmId);
+    result.push({
+      osmId,
+      gymName,
+      category: VALID_GYM_CATEGORIES.includes(obj.category as GymCategory)
+        ? (obj.category as GymCategory)
+        : 'Park',
+      xpAwarded:
+        typeof obj.xpAwarded === 'number' && Number.isFinite(obj.xpAwarded)
+          ? Math.max(50, Math.round(obj.xpAwarded))
+          : 120,
+      note: typeof obj.note === 'string' ? obj.note : '',
+      stampedAt:
+        typeof obj.stampedAt === 'string' && obj.stampedAt
+          ? obj.stampedAt
+          : new Date().toISOString(),
+    });
+  }
+  return result;
 }
 
 export function normalizeBucketList(raw: unknown): BucketItem[] {
@@ -258,6 +333,10 @@ export function normalizeSnapshot(
       'workspace' in obj
         ? normalizeWorkspaceState(obj.workspace)
         : (fallback?.workspace ?? { ...DEFAULT_WORKSPACE_STATE }),
+    landmarkStamps:
+      'landmarkStamps' in obj
+        ? normalizeLandmarkStamps(obj.landmarkStamps)
+        : (fallback?.landmarkStamps ?? []),
   };
 }
 

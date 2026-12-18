@@ -21,7 +21,7 @@ export const PIXEL_SPRING_SNAPPY: Transition = {
 export const PIXEL_TAP = { scale: 0.96 };
 export const PIXEL_HOVER = { y: -2 };
 
-export const TAB_ORDER: AppTab[] = ['quest', 'timer', 'scrapbook', 'bucket', 'friends'];
+export const TAB_ORDER: AppTab[] = ['quest', 'explore', 'friends', 'timer', 'scrapbook'];
 
 export function getTabDirection(from: AppTab, to: AppTab): number {
   const fromIdx = TAB_ORDER.indexOf(from);

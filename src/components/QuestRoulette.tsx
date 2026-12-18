@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Shuffle, Play, Plus, RotateCcw, ChevronDown } from 'lucide-react';
+import { Shuffle, Play, Plus, RotateCcw, ChevronDown, Users } from 'lucide-react';
 import type { Activity, TimeFilter, VibeFilter, WhereFilter } from '../types/offscreen';
 import {
   getStaggerDelay,
@@ -24,6 +24,7 @@ interface QuestRouletteProps {
   onResetFilters?: () => void;
   onSelectQuest: (quest: Activity) => void;
   onAcceptQuest: (quest: Activity) => void;
+  onStartTogether?: (quest: Activity) => void;
   onOpenAddIdea: () => void;
 }
 
@@ -49,6 +50,7 @@ export const QuestRoulette: React.FC<QuestRouletteProps> = ({
   onResetFilters,
   onSelectQuest,
   onAcceptQuest,
+  onStartTogether,
   onOpenAddIdea,
 }) => {
   const [showAllMatching, setShowAllMatching] = useState(false);
@@ -358,36 +360,53 @@ export const QuestRoulette: React.FC<QuestRouletteProps> = ({
                 </motion.div>
               </AnimatePresence>
 
-              <div className="pt-4 border-t border-[#E8E4DC] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <motion.button
-                  type="button"
-                  onClick={handleSpinRoulette}
-                  whileHover={PIXEL_HOVER}
-                  whileTap={PIXEL_TAP}
-                  transition={PIXEL_SPRING}
-                  className="min-h-[48px] px-5 py-3 rounded-xl bg-[#D96B43] hover:bg-[#c55d37] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer flex-1"
-                >
-                  <motion.span
-                    animate={{ rotate: spinNonce * 180 }}
+              <div className="pt-4 border-t border-[#E8E4DC] space-y-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <motion.button
+                    type="button"
+                    onClick={handleSpinRoulette}
+                    whileHover={PIXEL_HOVER}
+                    whileTap={PIXEL_TAP}
                     transition={PIXEL_SPRING}
-                    className="inline-flex items-center justify-center"
+                    className="min-h-[48px] px-5 py-3 rounded-xl bg-[#D96B43] hover:bg-[#c55d37] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer flex-1"
                   >
-                    <Shuffle className="w-4 h-4" />
-                  </motion.span>
-                  <span>Give Me a Side Quest</span>
-                </motion.button>
+                    <motion.span
+                      animate={{ rotate: spinNonce * 180 }}
+                      transition={PIXEL_SPRING}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Shuffle className="w-4 h-4" />
+                    </motion.span>
+                    <span>Give Me a Side Quest</span>
+                  </motion.button>
 
-                <motion.button
-                  type="button"
-                  onClick={() => onAcceptQuest(displayedQuest)}
-                  whileHover={PIXEL_HOVER}
-                  whileTap={PIXEL_TAP}
-                  transition={PIXEL_SPRING}
-                  className="min-h-[48px] px-5 py-3 rounded-xl bg-[#2D4F3E] hover:bg-[#233f31] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer flex-1"
-                >
-                  <Play className="w-4 h-4" />
-                  <span>Accept Quest</span>
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    onClick={() => onAcceptQuest(displayedQuest)}
+                    whileHover={PIXEL_HOVER}
+                    whileTap={PIXEL_TAP}
+                    transition={PIXEL_SPRING}
+                    className="min-h-[48px] px-5 py-3 rounded-xl bg-[#2D4F3E] hover:bg-[#233f31] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer flex-1"
+                  >
+                    <Play className="w-4 h-4" />
+                    <span>Accept Quest</span>
+                  </motion.button>
+                </div>
+
+                {onStartTogether && (
+                  <motion.button
+                    type="button"
+                    onClick={() => onStartTogether(displayedQuest)}
+                    data-testid="roulette-start-together-btn"
+                    whileHover={PIXEL_HOVER}
+                    whileTap={PIXEL_TAP}
+                    transition={PIXEL_SPRING}
+                    className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFEAE0] border border-[#E8E4DC] text-xs font-semibold text-[#1C1B18] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#D96B43]" />
+                    <span>Start Together with Friends (+25% Co-op XP)</span>
+                  </motion.button>
+                )}
               </div>
             </>
           ) : (

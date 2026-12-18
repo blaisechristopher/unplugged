@@ -6,6 +6,7 @@ import type {
   MoodOption,
   RankDefinition,
 } from '../types/offscreen';
+import { QUESTS_BATCH_1 } from './questsBatch1';
 
 export const MOOD_OPTIONS: MoodOption[] = [
   { id: 'calm', emoji: '🌿', label: 'Calm' },
@@ -1982,6 +1983,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     vibe: 'Cozy Solo',
     durationMinutes: 60,
   },
+  ...QUESTS_BATCH_1,
 ];
 
 function daysAgoIso(daysAgo: number, hour = 17): string {

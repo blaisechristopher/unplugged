@@ -119,7 +119,7 @@ export const AuthLanding: React.FC<AuthLandingProps> = ({
                 Side Quest Roulette
               </h2>
               <p className="text-sm text-[#6E6A63] mt-1">
-                250 screen-free ideas filtered by setting, vibe, and time.
+                500 screen-free ideas filtered by setting, vibe, and time.
               </p>
             </motion.div>
             <motion.div

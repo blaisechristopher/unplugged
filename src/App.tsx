@@ -2,14 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AddIdeaModal } from './components/AddIdeaModal';
 import { AuthLanding } from './components/AuthLanding';
-import { BucketListView } from './components/BucketListView';
+import { ExploreView } from './components/ExploreView';
 import { FriendsView } from './components/FriendsView';
 import { type LaunchGroupQuestPayload } from './components/HubView';
 import { LogMomentModal, type SaveMemoryResult } from './components/LogMomentModal';
 import { Navigation } from './components/Navigation';
+import { PlanMeetupModal, type PlanMeetupSubmitPayload } from './components/PlanMeetupModal';
 import { PresentTimer, type TimerPresetMinutes } from './components/PresentTimer';
 import { QuestRoulette } from './components/QuestRoulette';
-import { ScrapbookView } from './components/ScrapbookView';
+import { ScrapbookView, type ScrapbookSubTab } from './components/ScrapbookView';
 import { BUILT_IN_ACTIVITIES, FIELD_STAMPS } from './data/activities';
 import {
   DEMO_USER,
@@ -28,6 +29,18 @@ import {
   subscribeToFirebaseAuth,
   subscribeToFirebaseUserSnapshot,
 } from './services/firebaseClient';
+import {
+  clearLocalActiveSession,
+  deleteFirebaseActiveSession,
+  loadLocalActiveSession,
+  saveFirebaseActiveSession,
+  saveLocalActiveSession,
+  subscribeToFirebaseActiveSession,
+} from './services/activeSessionService';
+import {
+  recordDemoGymCheckIn,
+  recordFirebaseGymCheckIn,
+} from './services/exploreService';
 import {
   cancelDemoFriendRequest,
   cancelFirebaseFriendRequest,
@@ -65,26 +78,48 @@ import {
   voteDemoGroupPoll,
   voteFirebaseGroupPoll,
 } from './services/hubService';
+import {
+  completeDemoMeetupSession,
+  completeFirebaseMeetupSession,
+  createDemoMeetup,
+  createFirebaseMeetup,
+  deleteDemoMeetup,
+  deleteFirebaseMeetup,
+  loadDemoMeetups,
+  rsvpDemoMeetup,
+  rsvpFirebaseMeetup,
+  startDemoMeetupSession,
+  startFirebaseMeetupSession,
+  subscribeToFirebaseMeetups,
+} from './services/meetupsService';
 import type {
+  ActiveSession,
   Activity,
   AppTab,
   BucketCategory,
   BucketItem,
   FriendConnection,
   FriendRequest,
+  FriendsSubTab,
   FriendWithProfile,
   GroupIdea,
   GroupPoll,
   GroupPollOption,
+  GymCategory,
   HubSetting,
+  LandmarkStamp,
   LeaderboardSort,
   LeaderboardTimeframe,
+  MeetupQuestInfo,
+  MeetupRsvpStatus,
   MemoryEntry,
   MoodId,
+  OutpostGym,
   PersistedUserSnapshot,
   PersistedWorkspaceState,
   ProgressionState,
   PublicProfile,
+  QuestMeetup,
   TimeFilter,
   UserProfile,
   VibeCategory,
@@ -93,10 +128,22 @@ import type {
   WhereLocation,
 } from './types/offscreen';
 import {
+  computeActiveSessionElapsedMs,
+  createActiveSession,
+  isRunawayTimerSession,
+  pauseActiveSession,
+  resumeActiveSession,
+} from './utils/activeSessionLogic';
+import { mapGymCategoryToWhereAndVibe } from './utils/exploreLogic';
+import {
   buildPublicProfilePayload,
   deriveFriendCode,
   getIsoWeekKey,
 } from './utils/friendsLogic';
+import {
+  computeMeetupElapsedSeconds,
+  getGoingParticipantUids,
+} from './utils/meetupsLogic';
 import { PIXEL_EASE, getTabDirection } from './utils/motion';
 import {
   calculateSessionXp,
@@ -118,6 +165,40 @@ interface PendingLogContext {
   suggestedMinutes: number;
   bucketItemId?: string;
   isCustomQuest?: boolean;
+  coopMeetupId?: string;
+  coopFriends?: { uid: string; displayName: string }[];
+  gymReward?: {
+    osmId: string;
+    gymName: string;
+    category: GymCategory;
+    xpReward: number;
+  };
+  runawayInfo?: {
+    rawElapsedMs: number;
+    goalMinutes: TimerPresetMinutes;
+  };
+}
+
+const DISMISSED_COOP_LOGS_KEY = 'offscreen_dismissed_coop_logs_v1';
+
+function loadDismissedCoopLogIds(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_COOP_LOGS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((v): v is string => typeof v === 'string'));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDismissedCoopLogIds(ids: Set<string>): void {
+  try {
+    window.localStorage.setItem(DISMISSED_COOP_LOGS_KEY, JSON.stringify([...ids].slice(-50)));
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 function mapBucketCategoryToQuestMeta(category: BucketCategory): {
@@ -152,6 +233,7 @@ export default function App() {
   const [customActivities, setCustomActivities] = useState<Activity[]>([]);
   const [memories, setMemories] = useState<MemoryEntry[]>([]);
   const [bucketList, setBucketList] = useState<BucketItem[]>([]);
+  const [landmarkStamps, setLandmarkStamps] = useState<LandmarkStamp[]>([]);
   const [progression, setProgression] = useState<ProgressionState>({
     xp: 0,
     level: 1,
@@ -176,15 +258,49 @@ export default function App() {
     where: WhereLocation;
     vibe: VibeCategory;
   } | null>(null);
+  const [launchedGymMeta, setLaunchedGymMeta] = useState<{
+    osmId: string;
+    gymName: string;
+    category: GymCategory;
+    xpReward: number;
+    where: WhereLocation;
+    vibe: VibeCategory;
+  } | null>(null);
 
-  // Modals
+  // Sub-tabs & Meetups
+  const [socialSubTab, setSocialSubTab] = useState<FriendsSubTab>('friends');
+  const [scrapbookSubTab, setScrapbookSubTab] = useState<ScrapbookSubTab>('journal');
+  const [meetups, setMeetups] = useState<QuestMeetup[]>([]);
+  const [isPlanMeetupOpen, setIsPlanMeetupOpen] = useState(false);
+  const [meetupDraftQuest, setMeetupDraftQuest] = useState<MeetupQuestInfo | null>(null);
+  const [dismissedCoopLogIds, setDismissedCoopLogIds] = useState<Set<string>>(
+    loadDismissedCoopLogIds,
+  );
+
+  // Active Timer Session & Modals
+  const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isAddIdeaOpen, setIsAddIdeaOpen] = useState(false);
   const [pendingLog, setPendingLog] = useState<PendingLogContext | null>(null);
 
-  // Synchronous snapshot ref prevents stale closures and ensures every action persists immediately
+  // Synchronous refs prevent stale closures and keep activeSession race-free
   const snapshotRef = useRef<PersistedUserSnapshot>(createEmptySnapshot());
+  const activeSessionRef = useRef<ActiveSession | null>(null);
+  const hadRemoteActiveSessionRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
   const userRef = useRef<UserProfile | null>(user);
   userRef.current = user;
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 5000);
+  }, []);
 
   const cloudDebounceRef = useRef<number | null>(null);
   const pendingCloudSnapshotRef = useRef<PersistedUserSnapshot | null>(null);
@@ -194,8 +310,12 @@ export default function App() {
     setCustomActivities(snap.customActivities);
     setMemories(snap.memories);
     setBucketList(snap.bucketList);
+    setLandmarkStamps(snap.landmarkStamps ?? []);
     setProgression(snap.progression);
     setWorkspace(snap.workspace);
+    if (snap.workspace.activeTab === 'bucket') {
+      setScrapbookSubTab('bucket');
+    }
     setTickNowMs(Date.now());
   }, []);
 
@@ -390,20 +510,105 @@ export default function App() {
     });
   }, [user, firebaseReady, applySnapshotToState]);
 
-  // Timer interval while running
+  // Hydrate activeSession from localStorage and subscribe to Firestore users/{uid}/meta/activeSession
   useEffect(() => {
-    if (!workspace.isRunning) return;
-    setTickNowMs(Date.now());
-    const id = window.setInterval(() => {
-      setTickNowMs(Date.now());
-    }, 500);
-    return () => window.clearInterval(id);
-  }, [workspace.isRunning]);
+    if (!user) {
+      activeSessionRef.current = null;
+      hadRemoteActiveSessionRef.current = false;
+      setActiveSession(null);
+      return;
+    }
 
-  const elapsedSeconds = useMemo(
-    () => computeElapsedFromWorkspace(workspace, tickNowMs),
-    [workspace, tickNowMs],
-  );
+    const localActive = loadLocalActiveSession(user.uid);
+    activeSessionRef.current = localActive;
+    hadRemoteActiveSessionRef.current = false;
+    setActiveSession(localActive);
+    setTickNowMs(Date.now());
+
+    if (user.isDemo || !firebaseReady) {
+      return;
+    }
+
+    return subscribeToFirebaseActiveSession(user.uid, {
+      onSession: (remoteSession, hasPendingWrites) => {
+        const currentLocal = activeSessionRef.current;
+
+        if (remoteSession) {
+          hadRemoteActiveSessionRef.current = true;
+          if (!currentLocal || remoteSession.updatedAt >= currentLocal.updatedAt) {
+            activeSessionRef.current = remoteSession;
+            setActiveSession(remoteSession);
+            saveLocalActiveSession(user.uid, remoteSession);
+            setTickNowMs(Date.now());
+          } else if (currentLocal.updatedAt > remoteSession.updatedAt && !hasPendingWrites) {
+            saveFirebaseActiveSession(user.uid, currentLocal).catch((err) => {
+              showToast(`Could not sync timer session: ${formatFirestoreError(err)}`);
+            });
+          }
+          return;
+        }
+
+        // Cloud document does not exist
+        if (currentLocal && !hasPendingWrites) {
+          if (hadRemoteActiveSessionRef.current) {
+            // Another device explicitly completed/reset the session
+            activeSessionRef.current = null;
+            setActiveSession(null);
+            clearLocalActiveSession(user.uid);
+          } else {
+            // Push offline/local-only active session up to Firestore
+            saveFirebaseActiveSession(user.uid, currentLocal).catch((err) => {
+              showToast(`Could not sync timer session: ${formatFirestoreError(err)}`);
+            });
+          }
+        }
+      },
+      onError: (msg) => {
+        showToast(msg);
+      },
+    });
+  }, [user, firebaseReady, showToast]);
+
+  // Zero-drift interval + immediate recalculation on phone unlock / tab focus / pageshow
+  const timerIsRunning = activeSession ? !activeSession.isPaused : workspace.isRunning;
+  const timerHasStarted = Boolean(activeSession) || workspace.hasStarted;
+
+  useEffect(() => {
+    const syncClock = () => setTickNowMs(Date.now());
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncClock();
+      }
+    };
+
+    window.addEventListener('focus', syncClock);
+    window.addEventListener('pageshow', syncClock);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let intervalId: number | null = null;
+    if (timerIsRunning) {
+      syncClock();
+      intervalId = window.setInterval(syncClock, 500);
+    }
+
+    return () => {
+      window.removeEventListener('focus', syncClock);
+      window.removeEventListener('pageshow', syncClock);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+      }
+    };
+  }, [timerIsRunning]);
+
+  const elapsedMs = useMemo(() => {
+    if (activeSession) {
+      return computeActiveSessionElapsedMs(activeSession, tickNowMs);
+    }
+    return computeElapsedFromWorkspace(workspace, tickNowMs) * 1000;
+  }, [activeSession, workspace, tickNowMs]);
+
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
 
   const allActivities = useMemo(
     () => [...customActivities, ...BUILT_IN_ACTIVITIES],
@@ -505,6 +710,30 @@ export default function App() {
     });
   }, [user, firebaseReady]);
 
+  // Subscribe to Quest Meetups (invites, upcoming, live co-op, past hangouts)
+  useEffect(() => {
+    if (!user) {
+      setMeetups([]);
+      return;
+    }
+
+    if (user.isDemo || !firebaseReady) {
+      const seededProfile = buildPublicProfilePayload({
+        user,
+        progression: snapshotRef.current.progression,
+        stats: computeOfflineStats(snapshotRef.current.memories),
+        memories: snapshotRef.current.memories,
+      });
+      setMeetups(loadDemoMeetups(seededProfile));
+      return;
+    }
+
+    return subscribeToFirebaseMeetups(user.uid, {
+      onMeetups: setMeetups,
+      onError: (msg) => setSyncError(msg),
+    });
+  }, [user, firebaseReady]);
+
   // Keep publicProfiles/{uid} (or Demo profile) synced whenever user signs in or logs memories
   useEffect(() => {
     if (!user || !ownPublicProfile) return;
@@ -519,6 +748,76 @@ export default function App() {
       // Surface critical errors only on direct user actions or listener failures
     });
   }, [user, ownPublicProfile, firebaseReady, applyDemoFriendsStore]);
+
+  const loggedMeetupIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const m of memories) {
+      if (m.coopMeetupId) ids.add(m.coopMeetupId);
+    }
+    return ids;
+  }, [memories]);
+
+  const openCoopLogModal = useCallback(
+    (meetup: QuestMeetup) => {
+      if (!user) return;
+      const goingOthers = getGoingParticipantUids(meetup).filter((uid) => uid !== user.uid);
+      const fallbackOthers =
+        goingOthers.length > 0
+          ? goingOthers
+          : meetup.participantUids.filter(
+              (uid) => uid !== user.uid && meetup.rsvps[uid] !== 'declined',
+            );
+
+      const coopFriends = fallbackOthers.map((uid) => ({
+        uid,
+        displayName:
+          friendProfilesMap[uid]?.displayName ??
+          (uid === meetup.hostUid ? meetup.hostName : 'Friend'),
+      }));
+
+      const completedMs = meetup.completedAt ? Date.parse(meetup.completedAt) : Date.now();
+      const elapsedSeconds = computeMeetupElapsedSeconds(
+        meetup.startedAt,
+        Number.isNaN(completedMs) ? Date.now() : completedMs,
+      );
+      const elapsedMinutes = Math.round(elapsedSeconds / 60);
+      const suggestedMinutes =
+        elapsedMinutes >= 5
+          ? elapsedMinutes
+          : meetup.durationGoalMinutes || meetup.quest.durationMinutes || 30;
+
+      setPendingLog({
+        activityTitle: meetup.quest.title,
+        where: meetup.quest.where,
+        vibe: meetup.quest.vibe,
+        suggestedMinutes,
+        isCustomQuest: meetup.quest.isCustom,
+        coopMeetupId: meetup.id,
+        coopFriends,
+      });
+    },
+    [user, friendProfilesMap],
+  );
+
+  // Trigger "Log This Moment" for every Going participant when a Co-op meetup completes recently
+  useEffect(() => {
+    if (!user || pendingLog) return;
+    const now = Date.now();
+    const RECENT_COMPLETION_WINDOW_MS = 6 * 3_600_000;
+
+    const candidate = meetups.find((m) => {
+      if (m.status !== 'completed') return false;
+      if (m.rsvps[user.uid] !== 'going') return false;
+      if (loggedMeetupIds.has(m.id)) return false;
+      if (dismissedCoopLogIds.has(m.id)) return false;
+      const completedAtMs = m.completedAt ? Date.parse(m.completedAt) : 0;
+      return !Number.isNaN(completedAtMs) && now - completedAtMs < RECENT_COMPLETION_WINDOW_MS;
+    });
+
+    if (candidate) {
+      openCoopLogModal(candidate);
+    }
+  }, [user, meetups, loggedMeetupIds, dismissedCoopLogIds, pendingLog, openCoopLogModal]);
 
   const friendsWithProfiles = useMemo<FriendWithProfile[]>(() => {
     return friendConnections.map((connection) => {
@@ -548,10 +847,15 @@ export default function App() {
   }, [friendConnections, friendProfilesMap]);
 
   const handleSwitchTab = (nextTab: AppTab) => {
-    const currentTab = snapshotRef.current.workspace.activeTab;
-    if (nextTab === currentTab) return;
-    setTabDirection(getTabDirection(currentTab, nextTab));
-    persistWorkspacePatch({ activeTab: nextTab });
+    const resolvedTab: AppTab = nextTab === 'bucket' ? 'scrapbook' : nextTab;
+    if (nextTab === 'bucket') {
+      setScrapbookSubTab('bucket');
+    }
+    const currentTabRaw = snapshotRef.current.workspace.activeTab;
+    const currentTab: AppTab = currentTabRaw === 'bucket' ? 'scrapbook' : currentTabRaw;
+    if (resolvedTab === currentTab) return;
+    setTabDirection(getTabDirection(currentTab, resolvedTab));
+    persistWorkspacePatch({ activeTab: resolvedTab });
   };
 
   const handleEnterDemoMode = () => {
@@ -653,6 +957,34 @@ export default function App() {
     persistWorkspacePatch({ selectedQuestId: quest.id });
   };
 
+  const syncActiveSessionWrite = useCallback(
+    (nextSession: ActiveSession | null) => {
+      const activeUser = userRef.current;
+      activeSessionRef.current = nextSession;
+      setActiveSession(nextSession);
+
+      if (!activeUser) return;
+
+      if (nextSession) {
+        saveLocalActiveSession(activeUser.uid, nextSession);
+        if (!activeUser.isDemo && firebaseReady) {
+          saveFirebaseActiveSession(activeUser.uid, nextSession).catch((err) => {
+            showToast(`Timer saved locally; cloud sync failed: ${formatFirestoreError(err)}`);
+          });
+        }
+      } else {
+        hadRemoteActiveSessionRef.current = false;
+        clearLocalActiveSession(activeUser.uid);
+        if (!activeUser.isDemo && firebaseReady) {
+          deleteFirebaseActiveSession(activeUser.uid).catch((err) => {
+            showToast(`Could not clear cloud timer session: ${formatFirestoreError(err)}`);
+          });
+        }
+      }
+    },
+    [firebaseReady, showToast],
+  );
+
   const handleAcceptQuest = (quest: Activity) => {
     const snapped: TimerPresetMinutes =
       quest.durationMinutes <= 25
@@ -664,6 +996,8 @@ export default function App() {
             : 120;
 
     setLaunchedGroupMeta(null);
+    setLaunchedGymMeta(null);
+    syncActiveSessionWrite(null);
     setTabDirection(getTabDirection(snapshotRef.current.workspace.activeTab, 'timer'));
     persistWorkspacePatch({
       timerQuestId: quest.id,
@@ -681,12 +1015,71 @@ export default function App() {
   };
 
   const handleSelectGoal = (minutes: TimerPresetMinutes) => {
+    if (activeSessionRef.current) {
+      const now = Date.now();
+      syncActiveSessionWrite({
+        ...activeSessionRef.current,
+        goalMinutes: minutes,
+        updatedAt: now,
+      });
+    }
     persistWorkspacePatch({ goalMinutes: minutes });
   };
 
   const handleStartOrResumeTimer = () => {
     const now = Date.now();
     setTickNowMs(now);
+    const existing = activeSessionRef.current;
+
+    if (existing) {
+      if (existing.isPaused) {
+        const resumed = resumeActiveSession(existing, now);
+        syncActiveSessionWrite(resumed);
+      }
+    } else {
+      const ws = snapshotRef.current.workspace;
+      const activeTimerQuest = ws.timerQuestId
+        ? allActivities.find((a) => a.id === ws.timerQuestId) ?? null
+        : null;
+      const title =
+        activeTimerQuest?.title ||
+        ws.customSessionTitle.trim() ||
+        'Unplugged offline session';
+      const where: WhereLocation =
+        activeTimerQuest?.where ??
+        launchedGymMeta?.where ??
+        launchedGroupMeta?.where ??
+        'At Home';
+      const vibe: VibeCategory =
+        activeTimerQuest?.vibe ??
+        launchedGymMeta?.vibe ??
+        launchedGroupMeta?.vibe ??
+        'Cozy Solo';
+
+      const nextSession = createActiveSession(
+        {
+          questId: activeTimerQuest?.id ?? null,
+          questTitle: title,
+          vibe,
+          where,
+          isCustom: Boolean(activeTimerQuest?.isCustom || !activeTimerQuest),
+          goalMinutes: ws.goalMinutes,
+          ...(launchedGymMeta
+            ? {
+                gymReward: {
+                  osmId: launchedGymMeta.osmId,
+                  gymName: launchedGymMeta.gymName,
+                  category: launchedGymMeta.category,
+                  xpReward: launchedGymMeta.xpReward,
+                },
+              }
+            : {}),
+        },
+        now,
+      );
+      syncActiveSessionWrite(nextSession);
+    }
+
     persistWorkspacePatch({
       runStartMs: now,
       isRunning: true,
@@ -695,16 +1088,28 @@ export default function App() {
   };
 
   const handlePauseTimer = () => {
-    const ws = snapshotRef.current.workspace;
-    const total = computeElapsedFromWorkspace(ws, Date.now());
+    const now = Date.now();
+    setTickNowMs(now);
+    const existing = activeSessionRef.current;
+    let totalSeconds = 0;
+
+    if (existing) {
+      const paused = pauseActiveSession(existing, now);
+      syncActiveSessionWrite(paused);
+      totalSeconds = Math.floor(computeActiveSessionElapsedMs(paused, now) / 1000);
+    } else {
+      totalSeconds = computeElapsedFromWorkspace(snapshotRef.current.workspace, now);
+    }
+
     persistWorkspacePatch({
-      accumulatedSeconds: total,
+      accumulatedSeconds: totalSeconds,
       isRunning: false,
       runStartMs: null,
     });
   };
 
   const handleResetTimer = () => {
+    syncActiveSessionWrite(null);
     persistWorkspacePatch({
       accumulatedSeconds: 0,
       isRunning: false,
@@ -714,41 +1119,67 @@ export default function App() {
   };
 
   const handleCompleteSession = () => {
+    const now = Date.now();
+    setTickNowMs(now);
     const current = snapshotRef.current;
     const ws = current.workspace;
-    const finalSeconds = computeElapsedFromWorkspace(ws, Date.now());
+    const currentSession = activeSessionRef.current;
 
-    if (ws.isRunning) {
-      persistWorkspacePatch({
-        accumulatedSeconds: finalSeconds,
-        isRunning: false,
-        runStartMs: null,
-      });
-    }
+    const finalMs = currentSession
+      ? computeActiveSessionElapsedMs(currentSession, now)
+      : computeElapsedFromWorkspace(ws, now) * 1000;
+    const finalSeconds = Math.floor(finalMs / 1000);
 
-    const activeTimerQuest = ws.timerQuestId
-      ? allActivities.find((a) => a.id === ws.timerQuestId) ?? null
+    const activeTimerQuest = (currentSession?.questId ?? ws.timerQuestId)
+      ? allActivities.find((a) => a.id === (currentSession?.questId ?? ws.timerQuestId)) ?? null
       : null;
 
     const activeTitle =
+      currentSession?.questTitle ||
       activeTimerQuest?.title ||
       ws.customSessionTitle.trim() ||
       'Unplugged offline session';
 
+    const effectiveGoal = currentSession ? currentSession.goalMinutes : ws.goalMinutes;
+    const runaway = isRunawayTimerSession(finalMs, effectiveGoal);
+
     const elapsedMinutes = Math.round(finalSeconds / 60);
-    const suggested =
-      elapsedMinutes >= 5
+    const suggested = runaway
+      ? effectiveGoal ?? activeTimerQuest?.durationMinutes ?? 45
+      : elapsedMinutes >= 5
         ? elapsedMinutes
-        : ws.goalMinutes ?? activeTimerQuest?.durationMinutes ?? 20;
+        : effectiveGoal ?? activeTimerQuest?.durationMinutes ?? 20;
+
+    const gymReward =
+      currentSession?.gymReward ??
+      (launchedGymMeta
+        ? {
+            osmId: launchedGymMeta.osmId,
+            gymName: launchedGymMeta.gymName,
+            category: launchedGymMeta.category,
+            xpReward: launchedGymMeta.xpReward,
+          }
+        : undefined);
 
     setPendingLog({
       activityTitle: activeTitle,
-      where: activeTimerQuest?.where ?? launchedGroupMeta?.where ?? 'With Friends',
-      vibe: activeTimerQuest?.vibe ?? launchedGroupMeta?.vibe ?? 'Social',
+      where:
+        currentSession?.where ??
+        activeTimerQuest?.where ??
+        launchedGymMeta?.where ??
+        launchedGroupMeta?.where ??
+        'With Friends',
+      vibe:
+        currentSession?.vibe ??
+        activeTimerQuest?.vibe ??
+        launchedGymMeta?.vibe ??
+        launchedGroupMeta?.vibe ??
+        'Social',
       suggestedMinutes: suggested,
-      isCustomQuest: Boolean(activeTimerQuest?.isCustom),
+      isCustomQuest: Boolean(currentSession?.isCustom ?? activeTimerQuest?.isCustom),
+      ...(gymReward ? { gymReward } : {}),
+      ...(runaway ? { runawayInfo: { rawElapsedMs: finalMs, goalMinutes: effectiveGoal } } : {}),
     });
-    setLaunchedGroupMeta(null);
   };
 
   const handleAddCustomIdea = async (payload: {
@@ -797,12 +1228,31 @@ export default function App() {
     const current = snapshotRef.current;
     const completedAt = new Date().toISOString();
     const isCustomQuest = Boolean(pendingLog?.isCustomQuest);
+    const coopFriends = pendingLog?.coopFriends ?? [];
+    const isCoopSession = Boolean(pendingLog?.coopMeetupId || coopFriends.length > 0);
+    const gymReward = pendingLog?.gymReward;
 
     const newMemory: MemoryEntry = {
       id: `mem-${Date.now()}`,
       ...payload,
       completedAt,
       isCustomQuest,
+      ...(pendingLog?.coopMeetupId ? { coopMeetupId: pendingLog.coopMeetupId } : {}),
+      ...(coopFriends.length > 0
+        ? {
+            coopFriendUids: coopFriends.map((f) => f.uid),
+            coopFriendNames: coopFriends.map((f) => f.displayName),
+          }
+        : {}),
+      ...(isCoopSession ? { coopBonusApplied: true } : {}),
+      ...(gymReward
+        ? {
+            gymOsmId: gymReward.osmId,
+            gymName: gymReward.gymName,
+            gymCategory: gymReward.category,
+            gymXpAwarded: gymReward.xpReward,
+          }
+        : {}),
     };
 
     const nextMemories = [newMemory, ...current.memories];
@@ -812,10 +1262,32 @@ export default function App() {
         )
       : current.bucketList;
 
+    const existingStamps = current.landmarkStamps ?? [];
+    const nextLandmarkStamps: LandmarkStamp[] = gymReward
+      ? [
+          {
+            osmId: gymReward.osmId,
+            gymName: gymReward.gymName,
+            category: gymReward.category,
+            xpAwarded: gymReward.xpReward,
+            note: payload.note,
+            stampedAt: completedAt,
+          },
+          ...existingStamps.filter((s) => s.osmId !== gymReward.osmId),
+        ]
+      : existingStamps;
+
     const currentStats = computeOfflineStats(current.memories);
-    const xpEarnedInfo = calculateSessionXp(payload.durationMinutes, currentStats.currentStreak);
+    const xpEarnedInfo = calculateSessionXp(
+      payload.durationMinutes,
+      currentStats.currentStreak,
+      isCoopSession,
+    );
+    const totalXpAwarded = gymReward
+      ? Math.max(xpEarnedInfo.totalXp, gymReward.xpReward)
+      : xpEarnedInfo.totalXp;
     const previousLevel = current.progression.level;
-    const nextXp = current.progression.xp + xpEarnedInfo.totalXp;
+    const nextXp = current.progression.xp + totalXpAwarded;
     const nextRankInfo = getRankProgress(nextXp);
 
     const { unlockedBadges, newlyUnlockedIds } = evaluateUnlockedBadges({
@@ -837,6 +1309,7 @@ export default function App() {
         ...current,
         memories: nextMemories,
         bucketList: nextBucketList,
+        landmarkStamps: nextLandmarkStamps,
         progression: nextProgression,
         workspace: {
           ...current.workspace,
@@ -850,9 +1323,34 @@ export default function App() {
       { awaitCloud: true },
     );
 
+    // Only clear activeSession from Firestore & localStorage AFTER the new memory save succeeds
+    if (!pendingLog?.coopMeetupId && !pendingLog?.bucketItemId) {
+      syncActiveSessionWrite(null);
+      setLaunchedGroupMeta(null);
+      setLaunchedGymMeta(null);
+    }
+
+    if (gymReward && ownPublicProfile) {
+      if (user.isDemo || !firebaseReady) {
+        recordDemoGymCheckIn(ownPublicProfile, {
+          osmId: gymReward.osmId,
+          name: gymReward.gymName,
+          category: gymReward.category,
+        });
+      } else {
+        recordFirebaseGymCheckIn(ownPublicProfile, {
+          osmId: gymReward.osmId,
+          name: gymReward.gymName,
+          category: gymReward.category,
+        }).catch(() => {
+          // Non-fatal if aggregate gym count sync fails
+        });
+      }
+    }
+
     const newlyUnlockedBadges = FIELD_STAMPS.filter((b) => newlyUnlockedIds.includes(b.id));
     return {
-      xpEarned: xpEarnedInfo.totalXp,
+      xpEarned: totalXpAwarded,
       previousLevel,
       newLevel: nextRankInfo.currentRank.level,
       newRankTitle: nextRankInfo.currentRank.title,
@@ -862,6 +1360,7 @@ export default function App() {
 
   const handleFinishCelebration = () => {
     setPendingLog(null);
+    setScrapbookSubTab('journal');
     handleSwitchTab('scrapbook');
   };
 
@@ -1135,6 +1634,8 @@ export default function App() {
             : 120;
 
     setLaunchedGroupMeta({ where: payload.where, vibe: payload.vibe });
+    setLaunchedGymMeta(null);
+    syncActiveSessionWrite(null);
     setTabDirection(getTabDirection(snapshotRef.current.workspace.activeTab, 'timer'));
     persistWorkspacePatch({
       timerQuestId: null,
@@ -1146,6 +1647,243 @@ export default function App() {
       runStartMs: null,
       activeTab: 'timer',
     });
+  };
+
+  const handleStartGymTimer = (gym: OutpostGym) => {
+    const snapped: TimerPresetMinutes =
+      gym.suggestedMinutes <= 25
+        ? 20
+        : gym.suggestedMinutes <= 50
+          ? 45
+          : gym.suggestedMinutes <= 75
+            ? 60
+            : 120;
+    const { where, vibe } = mapGymCategoryToWhereAndVibe(gym.category);
+    setLaunchedGroupMeta(null);
+    setLaunchedGymMeta({
+      osmId: gym.osmId,
+      gymName: gym.name,
+      category: gym.category,
+      xpReward: gym.xpReward,
+      where,
+      vibe,
+    });
+    syncActiveSessionWrite(null);
+    setTabDirection(getTabDirection(snapshotRef.current.workspace.activeTab, 'timer'));
+    persistWorkspacePatch({
+      timerQuestId: null,
+      customSessionTitle: gym.questPrompt,
+      goalMinutes: snapped,
+      accumulatedSeconds: 0,
+      isRunning: false,
+      hasStarted: false,
+      runStartMs: null,
+      activeTab: 'timer',
+    });
+  };
+
+  const handleCompleteInstantGymCheckIn = async (payload: {
+    gym: OutpostGym;
+    mood: MoodId;
+    note: string;
+    durationMinutes: number;
+  }): Promise<void> => {
+    if (!user) {
+      throw new Error('No active user session.');
+    }
+
+    const current = snapshotRef.current;
+    const completedAt = new Date().toISOString();
+    const { where, vibe } = mapGymCategoryToWhereAndVibe(payload.gym.category);
+
+    const newMemory: MemoryEntry = {
+      id: `mem-${Date.now()}`,
+      activityTitle: `${payload.gym.name} — ${payload.gym.questPrompt}`,
+      where,
+      vibe,
+      durationMinutes: payload.durationMinutes,
+      mood: payload.mood,
+      note: payload.note,
+      completedAt,
+      gymOsmId: payload.gym.osmId,
+      gymName: payload.gym.name,
+      gymCategory: payload.gym.category,
+      gymXpAwarded: payload.gym.xpReward,
+    };
+
+    const nextMemories = [newMemory, ...current.memories];
+    const existingStamps = current.landmarkStamps ?? [];
+    const nextLandmarkStamps: LandmarkStamp[] = [
+      {
+        osmId: payload.gym.osmId,
+        gymName: payload.gym.name,
+        category: payload.gym.category,
+        xpAwarded: payload.gym.xpReward,
+        note: payload.note,
+        stampedAt: completedAt,
+      },
+      ...existingStamps.filter((s) => s.osmId !== payload.gym.osmId),
+    ];
+
+    const currentStats = computeOfflineStats(current.memories);
+    const xpEarnedInfo = calculateSessionXp(
+      payload.durationMinutes,
+      currentStats.currentStreak,
+      false,
+    );
+    const totalXpAwarded = Math.max(xpEarnedInfo.totalXp, payload.gym.xpReward);
+    const nextXp = current.progression.xp + totalXpAwarded;
+    const nextRankInfo = getRankProgress(nextXp);
+
+    const { unlockedBadges } = evaluateUnlockedBadges({
+      memories: nextMemories,
+      bucketList: current.bucketList,
+      customActivities: current.customActivities,
+      existingUnlocked: current.progression.unlockedBadges,
+      nowIso: completedAt,
+    });
+
+    await persistSnapshot(
+      {
+        ...current,
+        memories: nextMemories,
+        landmarkStamps: nextLandmarkStamps,
+        progression: {
+          xp: nextXp,
+          level: nextRankInfo.currentRank.level,
+          unlockedBadges,
+        },
+      },
+      { awaitCloud: true },
+    );
+  };
+
+  const handleOpenMeetupPlanner = (initialQuest: MeetupQuestInfo | null = null) => {
+    setMeetupDraftQuest(initialQuest);
+    setIsPlanMeetupOpen(true);
+  };
+
+  const handleStartTogetherFromRoulette = (quest: Activity) => {
+    handleOpenMeetupPlanner({
+      title: quest.title,
+      where: quest.where,
+      vibe: quest.vibe,
+      durationMinutes: quest.durationMinutes,
+      isCustom: quest.isCustom,
+    });
+  };
+
+  const handleStartTogetherFromHub = (quest: MeetupQuestInfo) => {
+    handleOpenMeetupPlanner(quest);
+  };
+
+  const handleCreateMeetup = async (payload: PlanMeetupSubmitPayload): Promise<void> => {
+    if (!user || !ownPublicProfile) return;
+    const acceptedFriendUids = friendConnections.map((f) => f.friendUid);
+    if (user.isDemo || !firebaseReady) {
+      const next = createDemoMeetup(ownPublicProfile, {
+        ...payload,
+        acceptedFriendUids,
+      });
+      setMeetups(next);
+    } else {
+      try {
+        await createFirebaseMeetup(ownPublicProfile, {
+          ...payload,
+          acceptedFriendUids,
+        });
+      } catch (err) {
+        throw new Error(formatFirestoreError(err));
+      }
+    }
+
+    setSocialSubTab('meetups');
+    if (snapshotRef.current.workspace.activeTab !== 'friends') {
+      handleSwitchTab('friends');
+    }
+  };
+
+  const handleRsvpMeetup = async (
+    meetupId: string,
+    rsvp: MeetupRsvpStatus,
+  ): Promise<void> => {
+    if (!user || !ownPublicProfile) return;
+    if (user.isDemo || !firebaseReady) {
+      setMeetups(rsvpDemoMeetup(ownPublicProfile, meetupId, rsvp));
+      return;
+    }
+    try {
+      await rsvpFirebaseMeetup(meetupId, user.uid, rsvp);
+    } catch (err) {
+      throw new Error(formatFirestoreError(err));
+    }
+  };
+
+  const handleStartMeetupSession = async (meetupId: string): Promise<void> => {
+    if (!user || !ownPublicProfile) return;
+    if (user.isDemo || !firebaseReady) {
+      setMeetups(startDemoMeetupSession(ownPublicProfile, meetupId));
+      return;
+    }
+    try {
+      await startFirebaseMeetupSession(meetupId, user.uid);
+    } catch (err) {
+      throw new Error(formatFirestoreError(err));
+    }
+  };
+
+  const handleFinishMeetupSession = async (meetup: QuestMeetup): Promise<void> => {
+    if (!user || !ownPublicProfile) return;
+    const completedAtIso = new Date().toISOString();
+    if (user.isDemo || !firebaseReady) {
+      const next = completeDemoMeetupSession(ownPublicProfile, meetup.id);
+      setMeetups(next);
+      const updated = next.find((m) => m.id === meetup.id) ?? {
+        ...meetup,
+        status: 'completed' as const,
+        completedAt: completedAtIso,
+      };
+      if (updated.rsvps[user.uid] === 'going' && !loggedMeetupIds.has(updated.id)) {
+        openCoopLogModal(updated);
+      }
+      return;
+    }
+
+    try {
+      await completeFirebaseMeetupSession(meetup.id);
+      if (meetup.rsvps[user.uid] === 'going' && !loggedMeetupIds.has(meetup.id)) {
+        openCoopLogModal({
+          ...meetup,
+          status: 'completed',
+          completedAt: completedAtIso,
+        });
+      }
+    } catch (err) {
+      throw new Error(formatFirestoreError(err));
+    }
+  };
+
+  const handleDeleteMeetup = async (meetupId: string): Promise<void> => {
+    if (!user || !ownPublicProfile) return;
+    if (user.isDemo || !firebaseReady) {
+      setMeetups(deleteDemoMeetup(ownPublicProfile, meetupId));
+      return;
+    }
+    try {
+      await deleteFirebaseMeetup(meetupId);
+    } catch (err) {
+      throw new Error(formatFirestoreError(err));
+    }
+  };
+
+  const handleCloseLogMomentModal = () => {
+    if (pendingLog?.coopMeetupId) {
+      const next = new Set(dismissedCoopLogIds);
+      next.add(pendingLog.coopMeetupId);
+      setDismissedCoopLogIds(next);
+      saveDismissedCoopLogIds(next);
+    }
+    setPendingLog(null);
   };
 
   return (
@@ -1160,11 +1898,11 @@ export default function App() {
       ) : (
         <div className="min-h-screen bg-[#FAF8F5] text-[#1C1B18] flex flex-col">
           <Navigation
-            activeTab={workspace.activeTab}
+            activeTab={workspace.activeTab === 'bucket' ? 'scrapbook' : workspace.activeTab}
             onSelectTab={handleSwitchTab}
             user={user}
             onSignOut={handleSignOut}
-            timerRunning={workspace.isRunning}
+            timerRunning={timerIsRunning}
             progression={progression}
             pendingFriendRequestsCount={incomingFriendRequests.length}
           />
@@ -1188,7 +1926,7 @@ export default function App() {
 
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={workspace.activeTab}
+                key={workspace.activeTab === 'bucket' ? 'scrapbook' : workspace.activeTab}
                 initial={{ opacity: 0, y: 10, x: tabDirection * 10 }}
                 animate={{ opacity: 1, y: 0, x: 0 }}
                 exit={{ opacity: 0, y: -6, x: tabDirection * -8 }}
@@ -1207,20 +1945,32 @@ export default function App() {
                     onResetFilters={handleResetFilters}
                     onSelectQuest={handleSelectQuest}
                     onAcceptQuest={handleAcceptQuest}
+                    onStartTogether={handleStartTogetherFromRoulette}
                     onOpenAddIdea={() => setIsAddIdeaOpen(true)}
+                  />
+                )}
+
+                {workspace.activeTab === 'explore' && ownPublicProfile && (
+                  <ExploreView
+                    ownProfile={ownPublicProfile}
+                    isDemo={user.isDemo || !firebaseReady}
+                    landmarkStamps={landmarkStamps}
+                    onStartGymTimer={handleStartGymTimer}
+                    onCompleteGymCheckIn={handleCompleteInstantGymCheckIn}
                   />
                 )}
 
                 {workspace.activeTab === 'timer' && (
                   <PresentTimer
                     quest={timerQuest}
+                    activeSession={activeSession}
                     customSessionTitle={workspace.customSessionTitle}
                     onChangeCustomTitle={handleChangeCustomTitle}
                     goalMinutes={workspace.goalMinutes}
                     onSelectGoal={handleSelectGoal}
                     elapsedSeconds={elapsedSeconds}
-                    isRunning={workspace.isRunning}
-                    hasStarted={workspace.hasStarted}
+                    isRunning={timerIsRunning}
+                    hasStarted={timerHasStarted}
                     onStartOrResume={handleStartOrResumeTimer}
                     onPause={handlePauseTimer}
                     onReset={handleResetTimer}
@@ -1229,22 +1979,21 @@ export default function App() {
                   />
                 )}
 
-                {workspace.activeTab === 'scrapbook' && (
+                {(workspace.activeTab === 'scrapbook' || workspace.activeTab === 'bucket') && (
                   <ScrapbookView
                     memories={memories}
                     stats={stats}
                     progression={progression}
+                    landmarkStamps={landmarkStamps}
+                    bucketList={bucketList}
+                    activeSubTab={scrapbookSubTab}
+                    onChangeSubTab={setScrapbookSubTab}
                     onDeleteMemory={handleDeleteMemory}
                     onGoToQuest={() => handleSwitchTab('quest')}
-                  />
-                )}
-
-                {workspace.activeTab === 'bucket' && (
-                  <BucketListView
-                    items={bucketList}
-                    onAddItem={handleAddBucketItem}
-                    onCheckOffToMemory={handleCheckOffBucketItem}
-                    onDeleteItem={handleDeleteBucketItem}
+                    onGoToExplore={() => handleSwitchTab('explore')}
+                    onAddBucketItem={handleAddBucketItem}
+                    onCheckOffBucketItem={handleCheckOffBucketItem}
+                    onDeleteBucketItem={handleDeleteBucketItem}
                   />
                 )}
 
@@ -1272,6 +2021,17 @@ export default function App() {
                     onToggleHubIdeaLike={handleToggleHubIdeaLike}
                     onDeleteHubIdea={handleDeleteHubIdea}
                     onLaunchGroupQuest={handleLaunchGroupQuest}
+                    activeSubTab={socialSubTab}
+                    onChangeSubTab={setSocialSubTab}
+                    meetups={meetups}
+                    loggedMeetupIds={loggedMeetupIds}
+                    onOpenMeetupPlanner={handleOpenMeetupPlanner}
+                    onRsvpMeetup={handleRsvpMeetup}
+                    onStartMeetupSession={handleStartMeetupSession}
+                    onFinishMeetupSession={handleFinishMeetupSession}
+                    onLogPastMeetup={openCoopLogModal}
+                    onDeleteMeetup={handleDeleteMeetup}
+                    onStartTogether={handleStartTogetherFromHub}
                   />
                 )}
               </motion.div>
@@ -1284,6 +2044,15 @@ export default function App() {
             onAdd={handleAddCustomIdea}
           />
 
+          <PlanMeetupModal
+            isOpen={isPlanMeetupOpen}
+            initialQuest={meetupDraftQuest}
+            activities={allActivities}
+            friends={friendsWithProfiles}
+            onClose={() => setIsPlanMeetupOpen(false)}
+            onSubmit={handleCreateMeetup}
+          />
+
           <LogMomentModal
             isOpen={pendingLog !== null}
             activityTitle={pendingLog?.activityTitle ?? ''}
@@ -1291,10 +2060,37 @@ export default function App() {
             vibe={pendingLog?.vibe ?? 'Cozy Solo'}
             suggestedMinutes={pendingLog?.suggestedMinutes ?? 20}
             currentStreak={stats.currentStreak}
-            onClose={() => setPendingLog(null)}
+            coopFriends={pendingLog?.coopFriends}
+            gymReward={pendingLog?.gymReward}
+            runawayInfo={pendingLog?.runawayInfo}
+            onClose={handleCloseLogMomentModal}
             onSave={handleSaveMemory}
             onFinishCelebration={handleFinishCelebration}
           />
+
+          <AnimatePresence>
+            {toastMessage && (
+              <motion.div
+                key="app-toast"
+                role="status"
+                data-testid="sync-toast"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.2, ease: PIXEL_EASE }}
+                className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-xl border border-[#D96B43]/35 bg-white px-4 py-3 shadow-[0_10px_28px_rgba(28,27,24,0.14)] flex items-center justify-between gap-3 text-xs text-[#1C1B18]"
+              >
+                <span>{toastMessage}</span>
+                <button
+                  type="button"
+                  onClick={() => setToastMessage(null)}
+                  className="font-semibold text-[#D96B43] hover:underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </MotionConfig>

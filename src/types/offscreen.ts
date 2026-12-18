@@ -1,5 +1,15 @@
-export type AppTab = 'quest' | 'timer' | 'scrapbook' | 'bucket' | 'friends';
-export type FriendsSubTab = 'friends' | 'leaderboard' | 'hub';
+export type AppTab = 'quest' | 'explore' | 'timer' | 'scrapbook' | 'bucket' | 'friends';
+export type ExploreRadiusMiles = 3 | 10 | 30 | 50;
+export type GymCategory =
+  | 'Park'
+  | 'Library'
+  | 'Museum'
+  | 'Viewpoint'
+  | 'Garden'
+  | 'Waterfront'
+  | 'Trail'
+  | 'Nature Reserve';
+export type FriendsSubTab = 'friends' | 'leaderboard' | 'hub' | 'meetups';
 export type LeaderboardBoard = 'friends' | 'community';
 export type LeaderboardSort = 'xp' | 'hours' | 'quests' | 'streak';
 export type LeaderboardTimeframe = 'all-time' | 'this-week';
@@ -50,6 +60,14 @@ export interface MemoryEntry {
   note: string;
   completedAt: string; // ISO string
   isCustomQuest?: boolean;
+  coopMeetupId?: string;
+  coopFriendUids?: string[];
+  coopFriendNames?: string[];
+  coopBonusApplied?: boolean;
+  gymOsmId?: string;
+  gymName?: string;
+  gymCategory?: GymCategory;
+  gymXpAwarded?: number;
 }
 
 export interface BucketItem {
@@ -114,6 +132,7 @@ export interface XpBreakdown {
   questBonusXp: number;
   streakMultiplier: number;
   streakBonusXp: number;
+  coopBonusXp: number;
   totalXp: number;
 }
 
@@ -124,6 +143,29 @@ export interface QuestEffortMeta {
 }
 
 export type TimerPresetMinutes = 20 | 45 | 60 | 120 | null; // null = Open-Ended
+
+export interface ActiveSessionGymReward {
+  osmId: string;
+  gymName: string;
+  category: GymCategory;
+  xpReward: number;
+}
+
+export interface ActiveSession {
+  questId: string | null;
+  questTitle: string;
+  vibe: VibeCategory;
+  where: WhereLocation;
+  isCustom: boolean;
+  goalMinutes: TimerPresetMinutes;
+  meetupId?: string;
+  gymReward?: ActiveSessionGymReward;
+  startedAt: number; // UTC epoch ms
+  isPaused: boolean;
+  pausedAt: number | null; // UTC epoch ms or null
+  totalPausedMs: number;
+  updatedAt: number; // UTC epoch ms
+}
 
 export interface PersistedWorkspaceState {
   activeTab: AppTab;
@@ -140,6 +182,15 @@ export interface PersistedWorkspaceState {
   runStartMs: number | null;
 }
 
+export interface LandmarkStamp {
+  osmId: string;
+  gymName: string;
+  category: GymCategory;
+  xpAwarded: number;
+  note: string;
+  stampedAt: string; // ISO string — no coordinates ever saved
+}
+
 export interface PersistedUserSnapshot {
   version: 2;
   updatedAt: number;
@@ -148,6 +199,7 @@ export interface PersistedUserSnapshot {
   bucketList: BucketItem[];
   progression: ProgressionState;
   workspace: PersistedWorkspaceState;
+  landmarkStamps?: LandmarkStamp[];
 }
 
 export interface PublicProfile {
@@ -233,4 +285,56 @@ export interface GroupIdea {
   createdAt: string;
 }
 
+export type MeetupRsvpStatus = 'going' | 'maybe' | 'declined';
+export type MeetupStatus = 'planned' | 'active' | 'completed';
+
+export interface MeetupQuestInfo {
+  title: string;
+  where: WhereLocation;
+  vibe: VibeCategory;
+  durationMinutes: number;
+  isCustom?: boolean;
+}
+
+export interface QuestMeetup {
+  id: string;
+  hostUid: string;
+  hostName: string;
+  participantUids: string[];
+  rsvps: Record<string, MeetupRsvpStatus>;
+  status: MeetupStatus;
+  scheduledFor: string | null;
+  isRightNow: boolean;
+  startedAt: number | null;
+  completedAt: string | null;
+  durationGoalMinutes: number;
+  quest: MeetupQuestInfo;
+  note: string;
+  createdAt: string;
+}
+
+export interface OutpostGym {
+  osmId: string;
+  name: string;
+  category: GymCategory;
+  /** Kept strictly in client memory for map rendering & distance calculation only */
+  lat: number;
+  lng: number;
+  distanceMiles: number;
+  questPrompt: string;
+  suggestedMinutes: number;
+  xpReward: number;
+  difficultyLabel: 'Easy Stroll' | 'Standard Quest' | 'Expedition';
+  isFallback?: boolean;
+}
+
+export interface GymPublicRecord {
+  osmId: string;
+  name: string;
+  category: GymCategory;
+  totalCheckIns: number;
+  topExplorerName: string | null;
+  topExplorerUid: string | null;
+  updatedAt: number;
+}
 

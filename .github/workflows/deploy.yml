@@ -1,4 +1,4 @@
-name: Deploy Offscreen to GitHub Pages
+name: Deploy Unplugged to GitHub Pages
 
 on:
   push:

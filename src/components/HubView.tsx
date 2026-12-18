@@ -10,6 +10,7 @@ import {
   Shuffle,
   ThumbsUp,
   Trash2,
+  Users,
   Vote,
 } from 'lucide-react';
 import { GROUP_QUESTS } from '../data/groupQuests';
@@ -24,6 +25,7 @@ import type {
   HubSetting,
   HubSettingFilter,
   HubTimeFilter,
+  MeetupQuestInfo,
   PublicProfile,
   VibeCategory,
   WhereLocation,
@@ -68,6 +70,7 @@ interface HubViewProps {
   onToggleIdeaLike: (ideaId: string, currentlyLiked: boolean) => Promise<void>;
   onDeleteIdea: (ideaId: string) => Promise<void>;
   onLaunchQuestSession: (payload: LaunchGroupQuestPayload) => void;
+  onStartTogether: (quest: MeetupQuestInfo) => void;
 }
 
 const SIZE_OPTIONS: { id: GroupSizeFilter; label: string }[] = [
@@ -138,6 +141,7 @@ export const HubView: React.FC<HubViewProps> = ({
   onToggleIdeaLike,
   onDeleteIdea,
   onLaunchQuestSession,
+  onStartTogether,
 }) => {
   // 1. Group Quest Finder state
   const [groupSize, setGroupSize] = useState<GroupSizeFilter>('all');
@@ -627,6 +631,25 @@ export const HubView: React.FC<HubViewProps> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
+                      <motion.button
+                        type="button"
+                        onClick={() =>
+                          onStartTogether({
+                            title: activeQuest.title,
+                            where: mapHubSettingToWhere(activeQuest.setting),
+                            vibe: mapHubEnergyToVibe(activeQuest.energy),
+                            durationMinutes: activeQuest.durationMinutes,
+                          })
+                        }
+                        data-testid="hub-start-together-btn"
+                        whileTap={PIXEL_TAP}
+                        transition={PIXEL_SPRING}
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFEAE0] border border-[#E8E4DC] text-[#1C1B18] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 text-[#D96B43]" />
+                        <span>Start Together</span>
+                      </motion.button>
+
                       <motion.button
                         type="button"
                         onClick={() => handleAddQuestToPollDraft(activeQuest)}

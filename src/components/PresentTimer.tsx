@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Play, Pause, CheckCircle2, RotateCcw, Compass } from 'lucide-react';
-import type { Activity, TimerPresetMinutes } from '../types/offscreen';
+import { Play, Pause, CheckCircle2, RotateCcw, Compass, Clock } from 'lucide-react';
+import type { ActiveSession, Activity, TimerPresetMinutes } from '../types/offscreen';
+import { formatHoursMinutesLong, isFourHourNoticeActive } from '../utils/activeSessionLogic';
 import {
   buildWavyArcPath,
   PIXEL_EASE,
@@ -15,6 +16,7 @@ export type { TimerPresetMinutes };
 
 interface PresentTimerProps {
   quest: Activity | null;
+  activeSession?: ActiveSession | null;
   customSessionTitle: string;
   onChangeCustomTitle: (val: string) => void;
   goalMinutes: TimerPresetMinutes;
@@ -39,6 +41,7 @@ const PRESETS: { label: string; minutes: TimerPresetMinutes }[] = [
 
 export const PresentTimer: React.FC<PresentTimerProps> = ({
   quest,
+  activeSession,
   customSessionTitle,
   onChangeCustomTitle,
   goalMinutes,
@@ -53,7 +56,8 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
   onPickQuestFromRoulette,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const targetSeconds = goalMinutes ? goalMinutes * 60 : null;
+  const effectiveGoalMinutes = activeSession ? activeSession.goalMinutes : goalMinutes;
+  const targetSeconds = effectiveGoalMinutes ? effectiveGoalMinutes * 60 : null;
   const remainingSeconds = targetSeconds !== null ? Math.max(0, targetSeconds - elapsedSeconds) : elapsedSeconds;
   const displayTime = formatClockSeconds(remainingSeconds);
   const progressRatio =
@@ -64,6 +68,8 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
 
   const radius = 92;
   const isGoalReached = targetSeconds !== null && elapsedSeconds >= targetSeconds;
+  const elapsedMs = elapsedSeconds * 1000;
+  const showFourHourBanner = hasStarted && isFourHourNoticeActive(elapsedMs);
 
   const wavePathRef = useRef<SVGPathElement | null>(null);
   const animStateRef = useRef({
@@ -212,6 +218,17 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
                   {quest.title}
                 </h2>
               </div>
+            ) : activeSession ? (
+              <div className="space-y-2">
+                <div className="text-xs text-[#6E6A63] flex items-center gap-1.5">
+                  <span>{activeSession.where}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{activeSession.vibe}</span>
+                </div>
+                <h2 className="font-editorial text-2xl leading-snug text-[#1C1B18]">
+                  {activeSession.questTitle}
+                </h2>
+              </div>
             ) : (
               <div className="space-y-2">
                 <label
@@ -238,7 +255,7 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
             </span>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Select focus duration">
               {PRESETS.map((preset) => {
-                const active = goalMinutes === preset.minutes;
+                const active = effectiveGoalMinutes === preset.minutes;
                 const disabled = hasStarted && isRunning;
                 return (
                   <motion.button
@@ -363,7 +380,7 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
                   />
                 )}
                 <span>
-                  {goalMinutes === null
+                  {effectiveGoalMinutes === null
                     ? 'Elapsed'
                     : isGoalReached
                       ? 'Goal reached'
@@ -443,6 +460,40 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
               )}
             </AnimatePresence>
           </div>
+
+          {hasStarted && (
+            <p
+              data-testid="timer-lock-phone-tip"
+              className="text-xs text-[#6E6A63] max-w-md leading-relaxed"
+            >
+              Feel free to lock your phone or close this tab—your time stays saved. Set a regular alarm if you want a buzzer when time&apos;s up.
+            </p>
+          )}
+
+          {showFourHourBanner && (
+            <div
+              data-testid="timer-four-hour-banner"
+              role="status"
+              className="w-full max-w-md rounded-xl border border-[#D96B43]/30 bg-[#D96B43]/8 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+            >
+              <div className="flex items-start gap-2.5 text-xs text-[#1C1B18]">
+                <Clock className="w-4 h-4 text-[#D96B43] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  Running for <strong className="font-semibold">{formatHoursMinutesLong(elapsedMs)}</strong>. Still unplugged, or forgot to stop?
+                </span>
+              </div>
+              <motion.button
+                type="button"
+                onClick={onCompleteSession}
+                whileTap={PIXEL_TAP}
+                transition={PIXEL_SPRING}
+                data-testid="timer-four-hour-adjust-btn"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#D96B43] hover:bg-[#c55d37] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Finish &amp; Adjust Time
+              </motion.button>
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -46,8 +46,11 @@ export function computeWeeklyProfileMetrics(
     const completedDate = new Date(mem.completedAt);
     if (Number.isNaN(completedDate.getTime())) continue;
     if (getIsoWeekKey(completedDate) === weekKey) {
+      const isCoop = Boolean(
+        mem.coopBonusApplied || (mem.coopFriendUids && mem.coopFriendUids.length > 0),
+      );
       weeklyMinutes += Math.max(0, Math.round(mem.durationMinutes));
-      weeklyXp += calculateSessionXp(mem.durationMinutes, currentStreak).totalXp;
+      weeklyXp += calculateSessionXp(mem.durationMinutes, currentStreak, isCoop).totalXp;
       weeklyQuests += 1;
     }
   }

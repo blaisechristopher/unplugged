@@ -21,7 +21,10 @@ import type {
   HubSetting,
   LeaderboardSort,
   LeaderboardTimeframe,
+  MeetupQuestInfo,
+  MeetupRsvpStatus,
   PublicProfile,
+  QuestMeetup,
 } from '../types/offscreen';
 import {
   getFriendshipRelation,
@@ -37,6 +40,7 @@ import {
 import { FriendProfileModal } from './FriendProfileModal';
 import { HubView, type LaunchGroupQuestPayload } from './HubView';
 import { LeaderboardView } from './LeaderboardView';
+import { MeetupsView } from './MeetupsView';
 
 interface FriendsViewProps {
   ownProfile: PublicProfile;
@@ -64,12 +68,24 @@ interface FriendsViewProps {
   onToggleHubIdeaLike: (ideaId: string, currentlyLiked: boolean) => Promise<void>;
   onDeleteHubIdea: (ideaId: string) => Promise<void>;
   onLaunchGroupQuest: (payload: LaunchGroupQuestPayload) => void;
+  activeSubTab?: FriendsSubTab;
+  onChangeSubTab?: (tab: FriendsSubTab) => void;
+  meetups: QuestMeetup[];
+  loggedMeetupIds: Set<string>;
+  onOpenMeetupPlanner: (initialQuest?: MeetupQuestInfo | null) => void;
+  onRsvpMeetup: (meetupId: string, rsvp: MeetupRsvpStatus) => Promise<void>;
+  onStartMeetupSession: (meetupId: string) => Promise<void>;
+  onFinishMeetupSession: (meetup: QuestMeetup) => Promise<void>;
+  onLogPastMeetup: (meetup: QuestMeetup) => void;
+  onDeleteMeetup: (meetupId: string) => Promise<void>;
+  onStartTogether: (quest: MeetupQuestInfo) => void;
 }
 
 const SUB_TABS: { id: FriendsSubTab; label: string }[] = [
   { id: 'friends', label: 'Friends' },
   { id: 'leaderboard', label: 'Leaderboard' },
   { id: 'hub', label: 'Hub' },
+  { id: 'meetups', label: 'Meetups' },
 ];
 
 export const FriendsView: React.FC<FriendsViewProps> = ({
@@ -95,8 +111,24 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   onToggleHubIdeaLike,
   onDeleteHubIdea,
   onLaunchGroupQuest,
+  activeSubTab: controlledSubTab,
+  onChangeSubTab,
+  meetups,
+  loggedMeetupIds,
+  onOpenMeetupPlanner,
+  onRsvpMeetup,
+  onStartMeetupSession,
+  onFinishMeetupSession,
+  onLogPastMeetup,
+  onDeleteMeetup,
+  onStartTogether,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<FriendsSubTab>('friends');
+  const [internalSubTab, setInternalSubTab] = useState<FriendsSubTab>('friends');
+  const activeSubTab = controlledSubTab ?? internalSubTab;
+  const setActiveSubTab = (tab: FriendsSubTab) => {
+    setInternalSubTab(tab);
+    onChangeSubTab?.(tab);
+  };
   const [copiedCode, setCopiedCode] = useState(false);
 
   // Add Friend Search State
@@ -190,8 +222,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
 
   return (
     <section aria-labelledby="friends-heading" className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="space-y-2 min-w-0">
           <h1
             id="friends-heading"
             className="font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-[#1C1B18]"
@@ -208,7 +240,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         <div
           role="tablist"
           aria-label="Social sections"
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#E8E4DC] self-start sm:self-auto"
+          className="no-native-scrollbar scroll-smooth inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-xl bg-white border border-[#E8E4DC] shadow-[0_1px_4px_rgba(28,27,24,0.04)] self-start lg:self-auto lg:shrink-0"
         >
           {SUB_TABS.map((tab) => {
             const active = activeSubTab === tab.id;
@@ -221,7 +253,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 onClick={() => setActiveSubTab(tab.id)}
                 whileTap={PIXEL_TAP}
                 transition={PIXEL_SPRING}
-                className={`relative min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                className={`relative min-h-[40px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer shrink-0 ${
                   active ? 'text-[#FAF8F5]' : 'text-[#6E6A63] hover:text-[#1C1B18]'
                 }`}
               >
@@ -747,6 +779,23 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           onToggleIdeaLike={onToggleHubIdeaLike}
           onDeleteIdea={onDeleteHubIdea}
           onLaunchQuestSession={onLaunchGroupQuest}
+          onStartTogether={onStartTogether}
+        />
+      )}
+
+      {activeSubTab === 'meetups' && (
+        <MeetupsView
+          ownProfile={ownProfile}
+          isDemo={isDemo}
+          friends={friends}
+          meetups={meetups}
+          loggedMeetupIds={loggedMeetupIds}
+          onOpenPlanner={() => onOpenMeetupPlanner(null)}
+          onRsvpMeetup={onRsvpMeetup}
+          onStartMeetupSession={onStartMeetupSession}
+          onFinishMeetupSession={onFinishMeetupSession}
+          onLogPastMeetup={onLogPastMeetup}
+          onDeleteMeetup={onDeleteMeetup}
         />
       )}
 

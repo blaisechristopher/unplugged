@@ -1,8 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, Sparkles, X } from 'lucide-react';
+import { Award, Clock, MapPin, Sparkles, Users, X } from 'lucide-react';
 import { MOOD_OPTIONS } from '../data/activities';
-import type { BadgeDefinition, MoodId, VibeCategory, WhereLocation } from '../types/offscreen';
+import type {
+  BadgeDefinition,
+  GymCategory,
+  MoodId,
+  TimerPresetMinutes,
+  VibeCategory,
+  WhereLocation,
+} from '../types/offscreen';
+import { formatHoursMinutesLong } from '../utils/activeSessionLogic';
 import { PIXEL_EASE, PIXEL_HOVER, PIXEL_SPRING, PIXEL_TAP } from '../utils/motion';
 import {
   calculateSessionXp,
@@ -19,6 +27,23 @@ export interface SaveMemoryResult {
   newlyUnlockedBadges: BadgeDefinition[];
 }
 
+interface CoopFriendTag {
+  uid: string;
+  displayName: string;
+}
+
+interface GymRewardInfo {
+  osmId: string;
+  gymName: string;
+  category: GymCategory;
+  xpReward: number;
+}
+
+interface RunawayCheckInfo {
+  rawElapsedMs: number;
+  goalMinutes: TimerPresetMinutes;
+}
+
 interface LogMomentModalProps {
   isOpen: boolean;
   activityTitle: string;
@@ -26,6 +51,9 @@ interface LogMomentModalProps {
   vibe: VibeCategory;
   suggestedMinutes: number;
   currentStreak: number;
+  coopFriends?: CoopFriendTag[];
+  gymReward?: GymRewardInfo;
+  runawayInfo?: RunawayCheckInfo;
   onClose: () => void;
   onSave: (payload: {
     activityTitle: string;
@@ -45,6 +73,9 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
   vibe,
   suggestedMinutes,
   currentStreak,
+  coopFriends,
+  gymReward,
+  runawayInfo,
   onClose,
   onSave,
   onFinishCelebration,
@@ -82,10 +113,15 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, celebration, onClose, onFinishCelebration]);
 
+  const isCoopSession = Boolean(coopFriends && coopFriends.length > 0);
+
   const xpPreview = useMemo(
-    () => calculateSessionXp(durationMinutes, currentStreak),
-    [durationMinutes, currentStreak],
+    () => calculateSessionXp(durationMinutes, currentStreak, isCoopSession),
+    [durationMinutes, currentStreak, isCoopSession],
   );
+  const effectiveTotalXp = gymReward
+    ? Math.max(xpPreview.totalXp, gymReward.xpReward)
+    : xpPreview.totalXp;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +137,7 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
         activityTitle,
         where,
         vibe,
-        durationMinutes: Math.max(5, Math.min(480, Math.round(durationMinutes))),
+        durationMinutes: Math.max(5, Math.min(720, Math.round(durationMinutes))),
         mood,
         note: note.trim(),
       });
@@ -289,9 +325,31 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
                   </motion.button>
                 </div>
 
-                <p className="text-sm font-medium text-[#1C1B18] bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl p-3.5">
-                  {activityTitle}
-                </p>
+                <div className="bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl p-3.5 space-y-2">
+                  <p className="text-sm font-medium text-[#1C1B18]">{activityTitle}</p>
+                  {gymReward && (
+                    <p
+                      data-testid="log-moment-gym-badge"
+                      className="text-xs font-medium text-[#2D4F3E] flex items-center gap-1.5"
+                    >
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Outpost Gym: {gymReward.gymName} ({gymReward.category} Landmark Stamp)
+                      </span>
+                    </p>
+                  )}
+                  {coopFriends && coopFriends.length > 0 && (
+                    <p
+                      data-testid="log-moment-coop-friends"
+                      className="text-xs font-medium text-[#2D4F3E] flex items-center gap-1.5"
+                    >
+                      <Users className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Co-op Hangout with {coopFriends.map((f) => f.displayName).join(', ')}
+                      </span>
+                    </p>
+                  )}
+                </div>
 
                 {/* +XP Earned Breakdown */}
                 <div
@@ -312,9 +370,24 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
                       <span className="tabular-nums">+{xpPreview.streakBonusXp} XP</span>
                     </div>
                   )}
+                  {xpPreview.coopBonusXp > 0 && (
+                    <div
+                      data-testid="coop-xp-bonus-row"
+                      className="flex items-center justify-between text-[#D96B43] font-semibold"
+                    >
+                      <span>Co-op group bonus (+25%)</span>
+                      <span className="tabular-nums">+{xpPreview.coopBonusXp} XP</span>
+                    </div>
+                  )}
+                  {gymReward && effectiveTotalXp > xpPreview.totalXp && (
+                    <div className="flex items-center justify-between text-[#2D4F3E] font-semibold">
+                      <span>Outpost Gym Stamp bonus</span>
+                      <span className="tabular-nums">+{effectiveTotalXp - xpPreview.totalXp} XP</span>
+                    </div>
+                  )}
                   <div className="pt-1.5 border-t border-[#E8E4DC] flex items-center justify-between font-semibold text-[#D96B43]">
                     <span>XP Earned</span>
-                    <span className="tabular-nums text-sm">+{xpPreview.totalXp} XP</span>
+                    <span className="tabular-nums text-sm">+{effectiveTotalXp} XP</span>
                   </div>
                 </div>
 
@@ -353,20 +426,113 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="memory-duration" className="block text-xs font-semibold text-[#6E6A63]">
-                      Time spent unplugged (minutes)
-                    </label>
-                    <input
-                      id="memory-duration"
-                      type="number"
-                      min={5}
-                      max={480}
-                      value={durationMinutes}
-                      onChange={(e) => setDurationMinutes(Number(e.target.value) || 5)}
-                      className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8E4DC] bg-[#FAF8F5] text-sm tabular-nums text-[#1C1B18] focus:outline-none focus:border-[#D96B43]"
-                    />
-                  </div>
+                  {runawayInfo ? (
+                    <div
+                      data-testid="runaway-duration-check"
+                      className="rounded-xl border border-[#D96B43]/35 bg-[#D96B43]/8 p-4 space-y-3"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <Clock className="w-4 h-4 text-[#D96B43] shrink-0 mt-0.5" aria-hidden="true" />
+                        <p className="text-xs sm:text-sm font-medium text-[#1C1B18] leading-snug">
+                          Looks like this ran for{' '}
+                          <span className="font-semibold text-[#D96B43]">
+                            {formatHoursMinutesLong(runawayInfo.rawElapsedMs)}
+                          </span>{' '}
+                          — how long were you actually doing this?
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {runawayInfo.goalMinutes !== null && (
+                          <button
+                            type="button"
+                            data-testid="runaway-btn-goal"
+                            onClick={() => setDurationMinutes(runawayInfo.goalMinutes!)}
+                            className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                              durationMinutes === runawayInfo.goalMinutes
+                                ? 'bg-[#1C1B18] text-white'
+                                : 'bg-white border border-[#E8E4DC] text-[#1C1B18] hover:border-[#D96B43]'
+                            }`}
+                          >
+                            Use Goal Time ({formatDurationLabel(runawayInfo.goalMinutes)})
+                          </button>
+                        )}
+                        {[
+                          { label: '30m', minutes: 30 },
+                          { label: '1h', minutes: 60 },
+                          { label: '2h', minutes: 120 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            data-testid={`runaway-btn-${preset.minutes}`}
+                            onClick={() => setDurationMinutes(preset.minutes)}
+                            className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                              durationMinutes === preset.minutes
+                                ? 'bg-[#1C1B18] text-white'
+                                : 'bg-white border border-[#E8E4DC] text-[#1C1B18] hover:border-[#D96B43]'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <div className="space-y-1">
+                          <label htmlFor="memory-hours" className="block text-[11px] font-semibold text-[#6E6A63]">
+                            Hours
+                          </label>
+                          <input
+                            id="memory-hours"
+                            type="number"
+                            min={0}
+                            max={12}
+                            value={Math.floor(durationMinutes / 60)}
+                            onChange={(e) => {
+                              const hrs = Math.max(0, Math.min(12, Math.floor(Number(e.target.value) || 0)));
+                              const mins = durationMinutes % 60;
+                              setDurationMinutes(Math.max(5, Math.min(720, hrs * 60 + mins)));
+                            }}
+                            className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-white text-sm tabular-nums text-[#1C1B18] focus:outline-none focus:border-[#D96B43]"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="memory-minutes" className="block text-[11px] font-semibold text-[#6E6A63]">
+                            Minutes
+                          </label>
+                          <input
+                            id="memory-minutes"
+                            type="number"
+                            min={0}
+                            max={59}
+                            value={durationMinutes % 60}
+                            onChange={(e) => {
+                              const hrs = Math.floor(durationMinutes / 60);
+                              const mins = Math.max(0, Math.min(59, Math.floor(Number(e.target.value) || 0)));
+                              setDurationMinutes(Math.max(5, Math.min(720, hrs * 60 + mins)));
+                            }}
+                            className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-white text-sm tabular-nums text-[#1C1B18] focus:outline-none focus:border-[#D96B43]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <label htmlFor="memory-duration" className="block text-xs font-semibold text-[#6E6A63]">
+                        Time spent unplugged (minutes)
+                      </label>
+                      <input
+                        id="memory-duration"
+                        type="number"
+                        min={5}
+                        max={480}
+                        value={durationMinutes}
+                        onChange={(e) => setDurationMinutes(Number(e.target.value) || 5)}
+                        className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8E4DC] bg-[#FAF8F5] text-sm tabular-nums text-[#1C1B18] focus:outline-none focus:border-[#D96B43]"
+                      />
+                    </div>
+                  )}
 
                   <div className="space-y-1.5">
                     <label htmlFor="memory-note" className="block text-xs font-semibold text-[#6E6A63]">

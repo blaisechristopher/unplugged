@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Compass, Timer, BookOpen, CheckSquare, Users, LogOut, User as UserIcon } from 'lucide-react';
+import { Compass, MapPin, Timer, BookOpen, Users, LogOut, User as UserIcon } from 'lucide-react';
 import type { AppTab, ProgressionState, UserProfile } from '../types/offscreen';
 import { PIXEL_EASE, PIXEL_HOVER, PIXEL_SPRING, PIXEL_TAP } from '../utils/motion';
 import { getRankProgress } from '../utils/offscreenLogic';
@@ -18,10 +18,10 @@ interface NavigationProps {
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'quest', label: 'Quest', icon: Compass },
+  { id: 'explore', label: 'Explore', icon: MapPin },
+  { id: 'friends', label: 'Social', icon: Users },
   { id: 'timer', label: 'Timer', icon: Timer },
   { id: 'scrapbook', label: 'Scrapbook', icon: BookOpen },
-  { id: 'bucket', label: 'Bucket List', icon: CheckSquare },
-  { id: 'friends', label: 'Social', icon: Users },
 ];
 
 export const Navigation: React.FC<NavigationProps> = ({
