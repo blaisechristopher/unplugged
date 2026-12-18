@@ -466,7 +466,7 @@ export const PresentTimer: React.FC<PresentTimerProps> = ({
               data-testid="timer-lock-phone-tip"
               className="text-xs text-[#6E6A63] max-w-md leading-relaxed"
             >
-              Feel free to lock your phone or close this tab—your time stays saved. Set a regular alarm if you want a buzzer when time&apos;s up.
+              Feel free to lock your phone or close this tab, your time stays saved. Set a regular alarm if you want a buzzer when time&apos;s up.
             </p>
           )}
 

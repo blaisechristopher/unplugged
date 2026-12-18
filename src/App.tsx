@@ -744,8 +744,11 @@ export default function App() {
       return;
     }
 
-    syncFirebasePublicProfile(ownPublicProfile).catch(() => {
-      // Surface critical errors only on direct user actions or listener failures
+    syncFirebasePublicProfile(ownPublicProfile).catch((err) => {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'permission-denied' || code === 'unauthenticated') {
+        setSyncError(formatFirestoreError(err));
+      }
     });
   }, [user, ownPublicProfile, firebaseReady, applyDemoFriendsStore]);
 
@@ -1698,7 +1701,7 @@ export default function App() {
 
     const newMemory: MemoryEntry = {
       id: `mem-${Date.now()}`,
-      activityTitle: `${payload.gym.name} — ${payload.gym.questPrompt}`,
+      activityTitle: `${payload.gym.name}: ${payload.gym.questPrompt}`,
       where,
       vibe,
       durationMinutes: payload.durationMinutes,

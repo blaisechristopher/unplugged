@@ -48,7 +48,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-007',
-    title: 'Sketch three everyday kitchen utensils from wildly unusual angles—top-down, worm’s-eye, and close-up texture',
+    title: 'Sketch three everyday kitchen utensils from wildly unusual angles: top-down, worm’s-eye, and close-up texture',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 20,
@@ -153,7 +153,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-022',
-    title: 'Take pencil rubbings of ten different textures around the house—wood grain, window screens, coins, and woven baskets',
+    title: 'Take pencil rubbings of ten different textures around the house, including wood grain, window screens, coins, and woven baskets',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -265,7 +265,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-038',
-    title: 'Design a faux vinyl record album sleeve—front cover art, spine typography, and back tracklist—for your own daydream band',
+    title: 'Design a faux vinyl record album sleeve with front cover art, spine typography, and back tracklist for your own daydream band',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 45,
@@ -332,7 +332,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-047',
-    title: 'Concoct a custom stovetop popcorn seasoning blend—such as cinnamon sugar, rosemary garlic, or tangy chili-lime zest',
+    title: 'Concoct a custom stovetop popcorn seasoning blend, such as cinnamon sugar, rosemary garlic, or tangy chili-lime zest',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -395,7 +395,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-056',
-    title: 'Mix a small batch of compound herb butter—softened butter mashed with minced garlic, parsley, or honey—and roll it in parchment',
+    title: 'Mix a small batch of compound herb butter by mashing softened butter with minced garlic, parsley, or honey, then roll it in parchment',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -465,7 +465,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-066',
-    title: 'Bake a cozy pan of drop biscuits or scones from flour, baking powder, butter or oil, and milk—sweet or savory cheddar herb',
+    title: 'Bake a cozy pan of drop biscuits or scones from flour, baking powder, butter or oil, and milk, either sweet or savory cheddar herb',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 35,
@@ -563,7 +563,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-080',
-    title: 'Build a grilled cheese masterpiece using two unexpected pantry additions—like apple slices, mustard, caramelized onion, or jam',
+    title: 'Build a grilled cheese masterpiece using two unexpected pantry additions like apple slices, mustard, caramelized onion, or jam',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -630,7 +630,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-089',
-    title: 'Fill three uninterrupted pages with morning stream-of-consciousness handwriting—no editing, no judging, just letting thoughts spill',
+    title: 'Fill three uninterrupted pages with morning stream-of-consciousness handwriting with no editing, no judging, just letting thoughts spill',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 25,
@@ -651,7 +651,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-092',
-    title: 'Compile a personal "Top 25 Small Joys" catalog in your notebook—tiny sensory moments like fresh sheets or rain on tin roofs',
+    title: 'Compile a personal "Top 25 Small Joys" catalog in your notebook of tiny sensory moments like fresh sheets or rain on tin roofs',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 20,
@@ -700,7 +700,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-099',
-    title: 'Design three original RPG character backstories—quirks, treasured trinkets, flaws, and signature catchphrases—on index cards',
+    title: 'Design three original RPG character backstories with quirks, treasured trinkets, flaws, and signature catchphrases on index cards',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 35,
@@ -735,7 +735,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-104',
-    title: 'Write a whimsical owner’s manual for a fantastical household invention—like a cloud-catching jar or memory-rewinding teacup',
+    title: 'Write a whimsical owner’s manual for a fantastical household invention like a cloud-catching jar or memory-rewinding teacup',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
@@ -812,7 +812,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-115',
-    title: 'Draft a mock travel guidebook review for your own living room—rating sofa comfort, lighting ambiance, and snack proximity',
+    title: 'Draft a mock travel guidebook review for your own living room, rating sofa comfort, lighting ambiance, and snack proximity',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 20,
@@ -854,7 +854,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-121',
-    title: 'Imagine you run a tiny midnight radio broadcast from a lighthouse—write your full 10-minute soothing monologue script',
+    title: 'Imagine you run a tiny midnight radio broadcast from a lighthouse and write your full 10-minute soothing monologue script',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
@@ -875,7 +875,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-124',
-    title: 'Write a descriptive twilight scene without using any visual color words—rely strictly on touch, warmth, scent, and sound',
+    title: 'Write a descriptive twilight scene without using any visual color words, relying strictly on touch, warmth, scent, and sound',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 25,
@@ -921,7 +921,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-130',
-    title: 'Pick up an acoustic instrument—guitar, ukulele, keyboard, or harmonica—and learn one nostalgic melody purely by ear',
+    title: 'Pick up an acoustic instrument like guitar, ukulele, keyboard, or harmonica and learn one nostalgic melody purely by ear',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
@@ -1068,7 +1068,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-151',
-    title: 'Turn off all fans, speakers, and appliances for 10 minutes and map every subtle house sound—pipes, creaks, wind, and distant birds',
+    title: 'Turn off all fans, speakers, and appliances for 10 minutes and map every subtle house sound: pipes, creaks, wind, and distant birds',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 10,
@@ -1166,14 +1166,14 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-165',
-    title: 'Curate an imaginary "Soundtrack of My Life" playlist tracklist on paper—12 songs paired with handwritten liner-note memories',
+    title: 'Curate an imaginary "Soundtrack of My Life" playlist tracklist on paper with 12 songs paired with handwritten liner-note memories',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
   },
   {
     id: 'b1-166',
-    title: 'Read a comic book, graphic novel, or illustrated anthology slowly—lingering at least 20 seconds on every full-page spread',
+    title: 'Read a comic book, graphic novel, or illustrated anthology slowly, lingering at least 20 seconds on every full-page spread',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 35,
@@ -1187,7 +1187,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-168',
-    title: 'Learn the proper breathing posture and gentle vocal warmups of choir singers—lip trills, sirens, and steady sustained vowels',
+    title: 'Learn the proper breathing posture and gentle vocal warmups of choir singers, including lip trills, sirens, and steady sustained vowels',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -1254,7 +1254,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-177',
-    title: 'Test every single pen, marker, and highlighter in your cup on scrap paper—toss dried-up duds and sharpen every dull pencil',
+    title: 'Test every single pen, marker, and highlighter in your cup on scrap paper, toss dried-up duds, and sharpen every dull pencil',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 10,
@@ -1268,7 +1268,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-179',
-    title: 'Mend two pieces of clothing with a needle and thread—reattach a loose button, stitch a small seam tear, or darn a sock',
+    title: 'Mend two pieces of clothing with a needle and thread: reattach a loose button, stitch a small seam tear, or darn a sock',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
@@ -1345,7 +1345,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-190',
-    title: 'Audit your backpack, tote, or daily sling bag—shake out crumbs, wipe the lining, and build a crisp pocket checklist',
+    title: 'Audit your backpack, tote, or daily sling bag, shake out crumbs, wipe the lining, and build a crisp pocket checklist',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 15,
@@ -1366,7 +1366,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-193',
-    title: 'Upcycle clean glass pasta or jam jars—soak off sticky labels cleanly and use them for bulk oats, pens, or plant cuttings',
+    title: 'Upcycle clean glass pasta or jam jars by soaking off sticky labels cleanly and using them for bulk oats, pens, or plant cuttings',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 30,
@@ -1394,7 +1394,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-197',
-    title: 'Reinvent a forgotten shelf into a tiny seasonal display honoring current weather—pinecones, shells, books, or framed sketches',
+    title: 'Reinvent a forgotten shelf into a tiny seasonal display honoring current weather with pinecones, shells, books, or framed sketches',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 20,
@@ -1422,7 +1422,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-201',
-    title: 'Catalog your personal home library on index cards or a lined notebook page—marking titles you finished, loved, or lent to friends',
+    title: 'Catalog your personal home library on index cards or a lined notebook page, marking titles you finished, loved, or lent to friends',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 35,
@@ -1615,7 +1615,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-228',
-    title: 'Learn three classic nautical or camping knots—bowline, clove hitch, and figure-eight—using a piece of yarn or bathrobe cord',
+    title: 'Learn three classic nautical or camping knots (bowline, clove hitch, and figure-eight) using a piece of yarn or bathrobe cord',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 20,
@@ -1741,7 +1741,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-246',
-    title: 'Draw a 3x3 "Magic Square" and figure out by hand how to arrange numbers 1–9 (and then 16-cell 4x4) so all lines sum equally',
+    title: 'Draw a 3x3 "Magic Square" and figure out by hand how to arrange numbers 1 to 9 (and then 16-cell 4x4) so all lines sum equally',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 20,
@@ -1755,7 +1755,7 @@ export const QUESTS_BATCH_1: Activity[] = [
   },
   {
     id: 'b1-248',
-    title: 'Fold and solve a classic Mobius strip paper-cutting experiment—predict what happens when you cut down the center versus thirds',
+    title: 'Fold and solve a classic Mobius strip paper-cutting experiment, predicting what happens when you cut down the center versus thirds',
     where: 'At Home',
     vibe: 'Creative',
     durationMinutes: 15,

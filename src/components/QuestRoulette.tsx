@@ -32,9 +32,9 @@ const WHERE_OPTIONS: WhereFilter[] = ['Anywhere', 'At Home', 'Outside', 'With Fr
 const VIBE_OPTIONS: VibeFilter[] = ['All', 'Creative', 'Outdoors', 'Social', 'Cozy Solo', 'Active'];
 const TIME_OPTIONS: { id: TimeFilter; label: string }[] = [
   { id: 'All', label: 'Any Time' },
-  { id: 'very-quick', label: 'Very Quick · 5–10m' },
-  { id: 'quick', label: 'Quick · 15–25m' },
-  { id: 'standard', label: 'Standard · 30–45m' },
+  { id: 'very-quick', label: 'Very Quick · 5 to 10m' },
+  { id: 'quick', label: 'Quick · 15 to 25m' },
+  { id: 'standard', label: 'Standard · 30 to 45m' },
   { id: 'deep-dive', label: 'Deep Dive · 1h+' },
 ];
 

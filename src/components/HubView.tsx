@@ -76,7 +76,7 @@ interface HubViewProps {
 const SIZE_OPTIONS: { id: GroupSizeFilter; label: string }[] = [
   { id: 'all', label: 'Any Size' },
   { id: '2', label: '2 People' },
-  { id: '3-5', label: '3–5 Friends' },
+  { id: '3-5', label: '3 to 5 Friends' },
   { id: '6+', label: 'Big Group (6+)' },
 ];
 
@@ -90,7 +90,7 @@ const SETTING_OPTIONS: { id: HubSettingFilter; label: string }[] = [
 const TIME_OPTIONS: { id: HubTimeFilter; label: string }[] = [
   { id: 'all', label: 'Any Time' },
   { id: '15m', label: '15m' },
-  { id: '30-45m', label: '30–45m' },
+  { id: '30-45m', label: '30 to 45m' },
   { id: '1h+', label: '1h+' },
 ];
 
@@ -112,7 +112,7 @@ const IDEA_SETTING_OPTIONS: HubSetting[] = [
 function formatGroupSizeSummary(sizes: GroupQuest['groupSizes']): string {
   if (sizes.length === 3) return '2 to 6+ friends';
   const labels = sizes.map((s) =>
-    s === '2' ? '2 people' : s === '3-5' ? '3–5 friends' : '6+ group',
+    s === '2' ? '2 people' : s === '3-5' ? '3 to 5 friends' : '6+ group',
   );
   return labels.join(' · ');
 }
@@ -1055,7 +1055,7 @@ export const HubView: React.FC<HubViewProps> = ({
               Want to Try Together
             </h2>
             <p className="text-xs text-[#6E6A63]">
-              A shared board for hangout ideas with your friends—react and launch anytime.
+              A shared board for hangout ideas with your friends. React and launch anytime.
             </p>
           </div>
 

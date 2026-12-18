@@ -262,7 +262,7 @@ export const GymCheckInModal: React.FC<GymCheckInModalProps> = ({
                       className="w-full min-h-[46px] px-5 py-2.5 rounded-xl border border-[#2D4F3E]/35 bg-[#FAF8F5] hover:bg-[#EFEAE0] text-[#2D4F3E] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Check className="w-4 h-4" />
-                      <span>Already Here — Log Check-In Now</span>
+                      <span>Already Here, Log Check-In Now</span>
                     </motion.button>
                   </div>
                 ) : (
@@ -311,7 +311,7 @@ export const GymCheckInModal: React.FC<GymCheckInModalProps> = ({
 
                     <div className="space-y-1.5">
                       <label htmlFor="gym-visit-note" className="block text-xs font-semibold text-[#6E6A63]">
-                        Brief note (optional — stays private in your Scrapbook)
+                        Brief note (optional, stays private in your Scrapbook)
                       </label>
                       <textarea
                         id="gym-visit-note"

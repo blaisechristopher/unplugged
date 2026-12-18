@@ -194,7 +194,7 @@ export const FriendProfileModal: React.FC<FriendProfileModalProps> = ({
 
               {earnedStamps.length === 0 ? (
                 <p className="text-sm text-[#6E6A63] bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl p-4">
-                  No Field Stamps earned yet — their first quest stamp will appear here.
+                  No Field Stamps earned yet. Their first quest stamp will appear here.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">

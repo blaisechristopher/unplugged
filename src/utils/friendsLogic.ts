@@ -73,22 +73,41 @@ export function deriveFriendCode(uid: string): string {
     h2 ^= c + i * 31;
     h2 = Math.imul(h2, 2246822519);
   }
-  const combined = ((h1 >>> 0) * 4294967296 + (h2 >>> 0)) >>> 0;
   const len = FRIEND_CODE_ALPHABET.length;
-  const c1 = FRIEND_CODE_ALPHABET[(h1 >>> 0) % len];
-  const c2 = FRIEND_CODE_ALPHABET[((h1 >>> 8) ^ (h2 >>> 0)) % len];
-  const c3 = FRIEND_CODE_ALPHABET[((h2 >>> 8) ^ (combined >>> 4)) % len];
-  const c4 = FRIEND_CODE_ALPHABET[((h1 >>> 16) + (h2 >>> 16)) % len];
+  const i1 = (h1 >>> 0) % len;
+  const i2 = (((h1 >>> 8) ^ (h2 >>> 0)) >>> 0) % len;
+  const i3 = (((h2 >>> 8) ^ (h1 >>> 16)) >>> 0) % len;
+  const i4 = (((h1 >>> 16) + (h2 >>> 16)) >>> 0) % len;
+  const c1 = FRIEND_CODE_ALPHABET[i1] || FRIEND_CODE_ALPHABET[0];
+  const c2 = FRIEND_CODE_ALPHABET[i2] || FRIEND_CODE_ALPHABET[1];
+  const c3 = FRIEND_CODE_ALPHABET[i3] || FRIEND_CODE_ALPHABET[2];
+  const c4 = FRIEND_CODE_ALPHABET[i4] || FRIEND_CODE_ALPHABET[3];
   return `UNP-${c1}${c2}${c3}${c4}`;
 }
 
 export function normalizeFriendCodeInput(raw: string): string {
-  return raw.trim().toUpperCase().replace(/\s+/g, '');
+  const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  const noHyphen = cleaned.replace(/-/g, '');
+  if (/^UNP[A-Z0-9]{4}$/.test(noHyphen)) {
+    return `UNP-${noHyphen.slice(3)}`;
+  }
+  if (/^[A-Z0-9]{4}$/.test(noHyphen)) {
+    return `UNP-${noHyphen}`;
+  }
+  return cleaned;
+}
+
+export function isValidFriendCode(code: string): boolean {
+  return /^UNP-[A-Z0-9]{4}$/.test(code);
 }
 
 export function looksLikeFriendCode(raw: string): boolean {
-  const normalized = normalizeFriendCodeInput(raw);
-  return /^UNP-[A-Z0-9]{4}$/.test(normalized);
+  const trimmed = raw.trim().toUpperCase();
+  const normalized = normalizeFriendCodeInput(trimmed);
+  if (/^UNP-[A-Z0-9]{4}$/.test(trimmed) || /^UNP[A-Z0-9]{4}$/.test(trimmed.replace(/\s+/g, ''))) {
+    return true;
+  }
+  return /^[A-Z0-9]{4}$/.test(trimmed) && isValidFriendCode(normalized);
 }
 
 /**
@@ -166,14 +185,17 @@ export function normalizePublicProfile(
   const rawWeekKey = typeof obj.weekKey === 'string' ? obj.weekKey : '';
   const isCurrentWeek = rawWeekKey === currentWeekKey;
 
+  const parsedCode =
+    typeof obj.friendCode === 'string' && obj.friendCode
+      ? normalizeFriendCodeInput(obj.friendCode)
+      : '';
+  const safeFriendCode = isValidFriendCode(parsedCode) ? parsedCode : deriveFriendCode(uid);
+
   return {
     uid: typeof obj.uid === 'string' && obj.uid ? obj.uid : uid,
     displayName,
     photoURL: typeof obj.photoURL === 'string' ? obj.photoURL : null,
-    friendCode:
-      typeof obj.friendCode === 'string' && obj.friendCode
-        ? normalizeFriendCodeInput(obj.friendCode)
-        : deriveFriendCode(uid),
+    friendCode: safeFriendCode,
     xp,
     level:
       typeof obj.level === 'number' && Number.isFinite(obj.level)
@@ -223,12 +245,17 @@ export function searchPublicProfiles(
   if (trimmed.length < 2) return [];
 
   const normalizedCode = normalizeFriendCodeInput(trimmed);
+  const rawUpper = trimmed.toUpperCase().replace(/\s+/g, '');
   const lowerNameQuery = trimmed.toLowerCase();
 
   return profiles
     .filter((p) => p.uid !== currentUid)
     .filter((p) => {
-      if (p.friendCode.toUpperCase() === normalizedCode) {
+      const profileCode = p.friendCode.toUpperCase();
+      if (profileCode === normalizedCode || profileCode === rawUpper) {
+        return true;
+      }
+      if (rawUpper.length >= 4 && profileCode.replace('-', '') === rawUpper.replace('-', '')) {
         return true;
       }
       return p.displayName.toLowerCase().includes(lowerNameQuery);

@@ -103,7 +103,7 @@ export const AuthLanding: React.FC<AuthLandingProps> = ({
             Put the phone down. Step into the day you actually remember.
           </h1>
           <p className="text-base sm:text-lg text-[#6E6A63] leading-relaxed max-w-xl">
-            Discover all-ages, free real-world activities you can start in five minutes—then set a calm Present Mode timer and collect your offline memories in a personal scrapbook.
+            Discover all-ages, free real-world activities you can start in five minutes, then set a calm Present Mode timer and collect your offline memories in a personal scrapbook.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 max-w-xl">

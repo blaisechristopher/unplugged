@@ -493,7 +493,7 @@ export const PlanMeetupModal: React.FC<PlanMeetupModalProps> = ({
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8E4DC] bg-[#FAF8F5] text-sm text-[#1C1B18] focus:outline-none focus:border-[#D96B43]"
                 />
                 <p className="text-[11px] text-[#6E6A63]">
-                  Simple text note only—never shares live GPS or street coordinates.
+                  Simple text note only. Never shares live GPS or street coordinates.
                 </p>
               </div>
 

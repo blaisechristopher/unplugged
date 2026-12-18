@@ -114,7 +114,7 @@ export function buildGymQuestMeta(
     Museum: [
       `Museum Outpost at ${name}: Pick one piece or exhibit and study it for 5 uninterrupted minutes before moving on.`,
       `Museum Outpost at ${name}: Find the oldest object in the building and sketch its silhouette from memory.`,
-      `Museum Outpost at ${name}: Tour a gallery with zero photos—write down one story an exhibit sparks.`,
+      `Museum Outpost at ${name}: Tour a gallery with zero photos and write down one story an exhibit sparks.`,
     ],
     Viewpoint: [
       `Overlook Outpost at ${name}: Watch the horizon for 10 quiet minutes with zero headphones or notifications.`,
@@ -129,17 +129,17 @@ export function buildGymQuestMeta(
     Waterfront: [
       `Waterfront Outpost at ${name}: Follow the shoreline on foot and listen to the water rhythm for 15 minutes.`,
       `Waterfront Outpost at ${name}: Count ripples, boats, or reflections while skipping stones or sitting shore-side.`,
-      `Waterfront Outpost at ${name}: Walk the water edge and collect a mental snapshot of 3 textures—sand, reed, or stone.`,
+      `Waterfront Outpost at ${name}: Walk the water edge and collect a mental snapshot of 3 textures: sand, reed, or stone.`,
     ],
     Trail: [
-      `Trail Outpost at ${name}: Hike out and back without checking step counts—let daylight set your pace.`,
+      `Trail Outpost at ${name}: Hike out and back without checking step counts and let daylight set your pace.`,
       `Trail Outpost at ${name}: Spot 3 animal tracks, moss patches, or trailside markers along the route.`,
       `Trail Outpost at ${name}: Pause halfway at a bend in the path for 5 minutes of total trail silence.`,
     ],
     'Nature Reserve': [
       `Reserve Outpost at ${name}: Explore the sanctuary loop and identify 4 wild plants or birds you hear.`,
       `Reserve Outpost at ${name}: Spend 30 screen-free minutes on the reserve paths, stopping at any wildlife overlook.`,
-      `Reserve Outpost at ${name}: Leave only footprints—walk slowly through the habitat and log what season looks like today.`,
+      `Reserve Outpost at ${name}: Leave only footprints, walk slowly through the habitat, and log what season looks like today.`,
     ],
   };
 

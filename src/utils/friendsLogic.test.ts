@@ -16,7 +16,7 @@ import {
 } from './friendsLogic';
 import type { FriendRequest, MemoryEntry, PublicProfile, UserProfile } from '../types/offscreen';
 
-test('deriveFriendCode produces deterministic UNP-XXXX code and normalizes input', () => {
+test('deriveFriendCode produces deterministic UNP-XXXX code without undefined and normalizes input', () => {
   const codeA = deriveFriendCode('user-abc-123');
   const codeB = deriveFriendCode('user-abc-123');
   const codeC = deriveFriendCode('user-xyz-999');
@@ -25,6 +25,24 @@ test('deriveFriendCode produces deterministic UNP-XXXX code and normalizes input
   assert.equal(codeA, codeB);
   assert.notEqual(codeA, codeC);
   assert.equal(normalizeFriendCodeInput('  unp-4k92 '), 'UNP-4K92');
+  assert.equal(normalizeFriendCodeInput('unp4k92'), 'UNP-4K92');
+  assert.equal(normalizeFriendCodeInput('4k92'), 'UNP-4K92');
+
+  for (let i = 0; i < 500; i += 1) {
+    const code = deriveFriendCode(`firebase-uid-${i}-${i * 7919}`);
+    assert.equal(code.length, 8);
+    assert.match(code, /^UNP-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/);
+  }
+
+  const repaired = normalizePublicProfile('uid-broken-test', {
+    uid: 'uid-broken-test',
+    displayName: 'Test User',
+    friendCode: 'UNP-TundefinedAP',
+    xp: 100,
+  });
+  assert.ok(repaired !== null);
+  assert.equal(repaired.friendCode, deriveFriendCode('uid-broken-test'));
+  assert.equal(repaired.friendCode.length, 8);
 });
 
 test('getIsoWeekKey and computeWeeklyProfileMetrics aggregate only current ISO week memories', () => {
@@ -158,6 +176,14 @@ test('searchPublicProfiles matches exact friend code and partial display name wh
   const byCode = searchPublicProfiles(profiles, 'unp-9c4t', 'self');
   assert.equal(byCode.length, 1);
   assert.equal(byCode[0].uid, 'f2');
+
+  const byShortCode = searchPublicProfiles(profiles, '8R3K', 'self');
+  assert.equal(byShortCode.length, 1);
+  assert.equal(byShortCode[0].uid, 'f1');
+
+  const byUnhyphenatedCode = searchPublicProfiles(profiles, 'unp8r3k', 'self');
+  assert.equal(byUnhyphenatedCode.length, 1);
+  assert.equal(byUnhyphenatedCode[0].uid, 'f1');
 
   const byName = searchPublicProfiles(profiles, 'maya', 'self');
   assert.equal(byName.length, 1);

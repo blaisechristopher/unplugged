@@ -108,7 +108,7 @@ export const GROUP_QUESTS: GroupQuest[] = [
   {
     id: 'gq-in-11',
     title: 'Slow Stretch & Breathing Circle',
-    description: 'Follow each other through 15 minutes of neck, shoulder, and floor stretches—zero screens.',
+    description: 'Follow each other through 15 minutes of neck, shoulder, and floor stretches with zero screens.',
     groupSizes: ['2', '3-5'],
     setting: 'Indoors',
     timeBucket: '15m',
@@ -192,7 +192,7 @@ export const GROUP_QUESTS: GroupQuest[] = [
   {
     id: 'gq-bp-3',
     title: 'Three-Pass Keep-Away or Hacky Sack Circle',
-    description: 'Keep any soft ball or rolled-up sock aloft without using hands—count your group high score.',
+    description: 'Keep any soft ball or rolled-up sock aloft without using hands and count your group high score.',
     groupSizes: ['3-5', '6+'],
     setting: 'Backyard / Park',
     timeBucket: '15m',
@@ -420,7 +420,7 @@ export const GROUP_QUESTS: GroupQuest[] = [
   {
     id: 'gq-any-1',
     title: 'One-Word-at-a-Time Improv Story',
-    description: 'Go in a circle building an absurd adventure one single word per person—no hesitating.',
+    description: 'Go in a circle building an absurd adventure one single word per person with no hesitating.',
     groupSizes: ['2', '3-5', '6+'],
     setting: 'Anywhere',
     timeBucket: '15m',
@@ -440,7 +440,7 @@ export const GROUP_QUESTS: GroupQuest[] = [
   {
     id: 'gq-any-3',
     title: 'Two Truths & a Wild Local Legend',
-    description: 'Swap three bizarre facts about yourself or your hometown—group votes on the fake.',
+    description: 'Swap three bizarre facts about yourself or your hometown while the group votes on the fake.',
     groupSizes: ['2', '3-5', '6+'],
     setting: 'Anywhere',
     timeBucket: '15m',
@@ -470,7 +470,7 @@ export const GROUP_QUESTS: GroupQuest[] = [
   {
     id: 'gq-any-6',
     title: 'Human Knot & Synchronized Count to 20',
-    description: 'Stand in a circle without speaking and count 1–20 aloud without two people talking at once.',
+    description: 'Stand in a circle without speaking and count 1 to 20 aloud without two people talking at once.',
     groupSizes: ['6+'],
     setting: 'Anywhere',
     timeBucket: '15m',

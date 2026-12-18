@@ -141,7 +141,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
   const handleFindNearMe = () => {
     if (!navigator.geolocation) {
-      setStatusMessage('Location sharing is unavailable in this browser—search a city name instead.');
+      setStatusMessage('Location sharing is unavailable in this browser. Search a city name instead.');
       return;
     }
 
@@ -161,10 +161,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         setLocatingGps(false);
         if (err.code === err.PERMISSION_DENIED) {
           setStatusMessage(
-            'GPS permission declined—no worries! Type any city or town name below to explore.',
+            'GPS permission declined, no worries! Type any city or town name below to explore.',
           );
         } else {
-          setStatusMessage('Could not determine location—enter a city or town name instead.');
+          setStatusMessage('Could not determine location. Enter a city or town name instead.');
         }
       },
       { enableHighAccuracy: false, timeout: 7000, maximumAge: 60_000 },
@@ -241,7 +241,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             Local Outpost Gyms
           </h1>
           <p className="text-sm sm:text-base text-[#6E6A63] max-w-2xl">
-            Discover public parks, libraries, museums, trails, and overlooks nearby—complete an unplugged Outpost Quest to claim collectible Landmark Stamps.
+            Discover public parks, libraries, museums, trails, and overlooks nearby, and complete an unplugged Outpost Quest to claim collectible Landmark Stamps.
           </p>
         </div>
 
@@ -251,7 +251,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         >
           <ShieldAlert className="w-4 h-4 text-[#2D4F3E] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
           <span>
-            Stick to public daylight hours—and if a Gym is 10+ miles away, grab family or a parent/guardian for the trip.
+            Stick to public daylight hours, and if a Gym is 10+ miles away, grab family or a parent/guardian for the trip.
           </span>
         </div>
       </div>

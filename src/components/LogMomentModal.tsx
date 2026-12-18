@@ -437,8 +437,8 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
                           Looks like this ran for{' '}
                           <span className="font-semibold text-[#D96B43]">
                             {formatHoursMinutesLong(runawayInfo.rawElapsedMs)}
-                          </span>{' '}
-                          — how long were you actually doing this?
+                          </span>
+                          . How long were you actually doing this?
                         </p>
                       </div>
 
@@ -536,7 +536,7 @@ export const LogMomentModal: React.FC<LogMomentModalProps> = ({
 
                   <div className="space-y-1.5">
                     <label htmlFor="memory-note" className="block text-xs font-semibold text-[#6E6A63]">
-                      Quick memory note (1–2 sentences)
+                      Quick memory note (1 to 2 sentences)
                     </label>
                     <textarea
                       id="memory-note"

@@ -29,6 +29,7 @@ import type {
 import {
   getFriendshipRelation,
   getInitials,
+  normalizeFriendCodeInput,
 } from '../utils/friendsLogic';
 import {
   getStaggerDelay,
@@ -297,7 +298,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               <div className="flex items-center justify-between gap-2.5 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl px-3.5 sm:px-4 py-3">
                 <span
                   data-testid="own-friend-code"
-                  className="font-editorial text-xl sm:text-2xl font-semibold tracking-wider text-[#1C1B18] tabular-nums whitespace-nowrap"
+                  className="font-editorial text-xl sm:text-2xl font-semibold tracking-wider text-[#1C1B18] tabular-nums whitespace-nowrap min-w-0 truncate"
                 >
                   {ownProfile.friendCode}
                 </span>
@@ -385,7 +386,9 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 <div className="pt-3 border-t border-[#E8E4DC] space-y-2.5">
                   {searchResults.length === 0 ? (
                     <p className="text-xs text-[#6E6A63] py-2">
-                      No people found matching “{searchQuery.trim()}”.
+                      {normalizeFriendCodeInput(searchQuery) === ownProfile.friendCode
+                        ? 'That is your own Friend Code. Share it with a friend so they can add you.'
+                        : `No people found matching “${searchQuery.trim()}”.`}
                     </p>
                   ) : (
                     searchResults.map((result) => {

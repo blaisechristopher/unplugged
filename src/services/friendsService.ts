@@ -619,7 +619,7 @@ export async function searchFirebasePublicProfiles(
     }
   }
 
-  const allSnap = await getDocs(query(colRef, limit(100)));
+  const allSnap = await getDocs(query(colRef, limit(250)));
   const pool: PublicProfile[] = [];
   for (const d of allSnap.docs) {
     const normalized = normalizePublicProfile(d.id, d.data());

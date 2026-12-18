@@ -834,7 +834,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-vq-wc',
-    title: 'Walk down your block and find 3 interesting textures—bark, brick, or leaves—to sketch from memory',
+    title: 'Walk down your block and find 3 interesting textures like bark, brick, or leaves to sketch from memory',
     where: 'Outside',
     vibe: 'Creative',
     durationMinutes: 10,
@@ -988,7 +988,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-12',
-    title: 'Close your eyes and listen to a favorite instrumental track twice—tracking a different instrument each time',
+    title: 'Close your eyes and listen to a favorite instrumental track twice, tracking a different instrument each time',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 20,
@@ -1236,7 +1236,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-46',
-    title: 'Take an "end-of-the-trail" bike ride or brisk hike—follow a local greenway until it ends, then head back',
+    title: 'Take an "end-of-the-trail" bike ride or brisk hike, follow a local greenway until it ends, then head back',
     where: 'Outside',
     vibe: 'Active',
     durationMinutes: 60,
@@ -1301,7 +1301,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-55',
-    title: 'Go on a tactile texture walk: find five distinct outdoor surfaces—velvety leaf, ridged bark, moss, warm stone, and smooth reed',
+    title: 'Go on a tactile texture walk: find five distinct outdoor surfaces like velvety leaf, ridged bark, moss, warm stone, and smooth reed',
     where: 'Outside',
     vibe: 'Creative',
     durationMinutes: 15,
@@ -1551,7 +1551,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   // With Friends — Outdoors (6)
   {
     id: 'act-2-89',
-    title: 'Spread a picnic blanket at golden hour with a deck of cards—phones stay zipped inside backpacks',
+    title: 'Spread a picnic blanket at golden hour with a deck of cards while phones stay zipped inside backpacks',
     where: 'With Friends',
     vibe: 'Outdoors',
     durationMinutes: 45,
@@ -1688,7 +1688,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   // At Home — Active (3)
   {
     id: 'act-3-7',
-    title: 'Practice standing balance holds—tree pose and eyes-closed single-leg balance—to sharpen focus',
+    title: 'Practice standing balance holds, like tree pose and eyes-closed single-leg balance, to sharpen focus',
     where: 'At Home',
     vibe: 'Active',
     durationMinutes: 15,
@@ -1734,7 +1734,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   // At Home — Social (3)
   {
     id: 'act-3-13',
-    title: 'Play "20 Questions" aloud at the kitchen table—one person picks a mystery object while everyone narrows it down',
+    title: 'Play "20 Questions" aloud at the kitchen table where one person picks a mystery object while everyone narrows it down',
     where: 'At Home',
     vibe: 'Social',
     durationMinutes: 30,
@@ -1925,7 +1925,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-3-38',
-    title: 'Play "Mirror Freeze"—one leader moves in slow motion while everyone copies until a surprise freeze',
+    title: 'Play "Mirror Freeze" where one leader moves in slow motion while everyone copies until a surprise freeze',
     where: 'With Friends',
     vibe: 'Active',
     durationMinutes: 20,
@@ -1978,7 +1978,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-3-45',
-    title: 'Curl up on blankets with hot drinks for an hour-long quiet crafting circle—knitting, origami, or coloring',
+    title: 'Curl up on blankets with hot drinks for an hour-long quiet crafting circle with knitting, origami, or coloring',
     where: 'With Friends',
     vibe: 'Cozy Solo',
     durationMinutes: 60,
