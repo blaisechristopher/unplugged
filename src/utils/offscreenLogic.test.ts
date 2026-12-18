@@ -11,9 +11,15 @@ import {
   filterActivities,
   formatClockSeconds,
   formatDurationLabel,
+  getDailyQuest,
+  getLocalDateKey,
   getQuestEffortMeta,
   getRankProgress,
+  isDailyQuestCompleted,
+  isZeroGearQuest,
   pickRandomQuest,
+  pickStopScrollingQuest,
+  setDailyQuestCompleted,
   validateBucketItemInput,
   validateCustomIdeaInput,
   validateMemoryNote,
@@ -215,3 +221,76 @@ test('computeOfflineStats, formatting, and validation work accurately', () => {
   const stats = computeOfflineStats([]);
   assert.equal(stats.questsCompleted, 0);
 });
+
+test('isZeroGearQuest correctly identifies zero-gear vs gear-needed activities', () => {
+  // Gear needed:
+  assert.equal(isZeroGearQuest({ title: 'Draw a portrait with a black pen on scrap paper' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Stack 5 coins as fast as you can' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Fold a paper airplane and test its glide' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Cut a cardboard bookmark with scissors' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Make toast with honey and sliced banana' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Balance a book on your head while walking' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Tie a knot with string' }), false);
+  assert.equal(isZeroGearQuest({ title: 'Fill a cup with cold water' }), false);
+
+  // Zero gear needed:
+  assert.equal(isZeroGearQuest({ title: 'Balance on your left foot for 60 seconds with your eyes closed' }), true);
+  assert.equal(isZeroGearQuest({ title: 'Step outside and identify 3 distinct bird calls' }), true);
+  assert.equal(isZeroGearQuest({ title: 'Do 15 bodyweight squats and stretch your shoulders' }), true);
+  assert.equal(isZeroGearQuest({ title: 'Stare out the window at the distant horizon for 3 minutes' }), true);
+  assert.equal(isZeroGearQuest({ title: 'Hum your favorite song chorus backward' }), true);
+
+  // Verify built-in activities has a healthy set of zero-gear options
+  const zeroGearActivities = BUILT_IN_ACTIVITIES.filter((a) => isZeroGearQuest(a));
+  assert.ok(zeroGearActivities.length >= 60, `Expected at least 60 zero gear activities, found ${zeroGearActivities.length}`);
+});
+
+test('getDailyQuest returns deterministic quest for any given date across array orders', () => {
+  const d1 = new Date(2026, 11, 17, 12, 0, 0); // 2026-12-17
+  const q1 = getDailyQuest(BUILT_IN_ACTIVITIES, d1);
+  assert.ok(q1 !== null);
+
+  // Shuffled copy of BUILT_IN_ACTIVITIES must produce the exact same daily quest
+  const shuffled = [...BUILT_IN_ACTIVITIES].reverse();
+  const q1Shuffled = getDailyQuest(shuffled, d1);
+  assert.equal(q1?.id, q1Shuffled?.id);
+
+  // Next day should produce a valid quest
+  const d2 = new Date(2026, 11, 18, 12, 0, 0);
+  const q2 = getDailyQuest(BUILT_IN_ACTIVITIES, d2);
+  assert.ok(q2 !== null);
+  assert.notEqual(q1?.id, q2?.id);
+});
+
+test('pickStopScrollingQuest picks Very Quick quest (<= 10m) preferring zero-gear', () => {
+  for (let i = 0; i < 20; i += 1) {
+    const picked = pickStopScrollingQuest(BUILT_IN_ACTIVITIES);
+    assert.ok(picked !== null);
+    assert.ok(picked.durationMinutes <= 10, `Expected duration <= 10, got ${picked.durationMinutes}`);
+    // Check that it successfully finds zero-gear quests in the pool
+    assert.ok(isZeroGearQuest(picked));
+  }
+});
+
+test('isDailyQuestCompleted recognizes memory for today', () => {
+  const today = new Date(2026, 11, 17, 14, 0, 0);
+  const dailyQuest = getDailyQuest(BUILT_IN_ACTIVITIES, today);
+  assert.ok(dailyQuest !== null);
+
+  const memories: MemoryEntry[] = [
+    {
+      id: dailyQuest.id,
+      activityTitle: dailyQuest.title,
+      where: dailyQuest.where,
+      vibe: dailyQuest.vibe,
+      durationMinutes: dailyQuest.durationMinutes,
+      mood: 'energized',
+      note: 'Finished daily quest!',
+      completedAt: '2026-12-17T10:00:00.000Z',
+    },
+  ];
+
+  assert.equal(isDailyQuestCompleted(dailyQuest.id, today, memories), true);
+  assert.equal(isDailyQuestCompleted('some-other-id', today, memories), false);
+});
+

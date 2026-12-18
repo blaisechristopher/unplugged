@@ -1950,6 +1950,7 @@ export default function App() {
                     onAcceptQuest={handleAcceptQuest}
                     onStartTogether={handleStartTogetherFromRoulette}
                     onOpenAddIdea={() => setIsAddIdeaOpen(true)}
+                    memories={memories}
                   />
                 )}
 

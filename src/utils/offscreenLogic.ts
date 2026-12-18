@@ -37,12 +37,14 @@ export function filterActivities(
   where: WhereFilter,
   vibe: VibeFilter,
   timeFilter: TimeFilter = 'All',
+  zeroGearOnly = false,
 ): Activity[] {
   return activities.filter((item) => {
     const matchesWhere = where === 'Anywhere' || item.where === where;
     const matchesVibe = vibe === 'All' || item.vibe === vibe;
     const matchesTime = matchesTimeFilter(item.durationMinutes, timeFilter);
-    return matchesWhere && matchesVibe && matchesTime;
+    const matchesGear = !zeroGearOnly || isZeroGearQuest(item);
+    return matchesWhere && matchesVibe && matchesTime && matchesGear;
   });
 }
 
@@ -53,8 +55,9 @@ export function pickRandomQuest(
   excludeId?: string | null,
   randomFn: () => number = Math.random,
   timeFilter: TimeFilter = 'All',
+  zeroGearOnly = false,
 ): Activity | null {
-  const matching = filterActivities(activities, where, vibe, timeFilter);
+  const matching = filterActivities(activities, where, vibe, timeFilter, zeroGearOnly);
   if (matching.length === 0) {
     return null;
   }
@@ -389,3 +392,112 @@ export function validateBucketItemInput(title: string, category: BucketCategory)
   }
   return null;
 }
+
+export const ZERO_GEAR_SUPPLY_PATTERN =
+  /\b(paper|papers|pen|pens|pencil|pencils|marker|markers|chalk|chalks|tape|tapes|glue|glues|scissors|cardboard|box|boxes|bottle|bottles|cup|cups|bowl|bowls|spoon|spoons|fork|forks|coin|coins|card|cards|deck|decks|dice|die|sock|socks|string|strings|twine|rubber band|rubber bands|balloon|balloons|ball|balls|frisbee|frisbees|bike|bikes|bicycle|bicycles|flashlight|flashlights|mirror|mirrors|camera|cameras|timer|timers|ice|lemon|lemons|fruit|fruits|bread|toast|toasts|oat|oats|oatmeal|peanut butter|honey|flour|sugar|egg|eggs|milk|snack|snacks|food|foods|pantry|pantries|oven|ovens|microwave|microwaves|stove|stoves|fridge|fridges|refrigerator|refrigerators|herb|herbs|citrus|paint|paints|brush|brushes|sticky note|sticky notes|index card|index cards|ruler|rulers|book|books|towel|towels|pillow|pillows|blanket|blankets)\b/i;
+
+export function isZeroGearQuest(quest: Pick<Activity, 'title'> | Activity | null | undefined): boolean {
+  if (!quest || !quest.title) {
+    return false;
+  }
+  return !ZERO_GEAR_SUPPLY_PATTERN.test(quest.title);
+}
+
+export function getLocalDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash << 5) - hash + value.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+export function getDailyQuest(activities: Activity[], date: Date = new Date()): Activity | null {
+  if (!activities || activities.length === 0) return null;
+  const sorted = [...activities].sort((a, b) => a.id.localeCompare(b.id));
+  const dateKey = getLocalDateKey(date);
+  const hash = hashString(dateKey);
+  const index = hash % sorted.length;
+  return sorted[index] ?? null;
+}
+
+export function isDailyQuestCompleted(
+  dailyQuestId: string,
+  date: Date = new Date(),
+  memories?: MemoryEntry[],
+): boolean {
+  const dateKey = getLocalDateKey(date);
+  const storageKey = `unplugged_daily_quest_completed_${dateKey}`;
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const stored = window.localStorage.getItem(storageKey);
+      if (stored === '1' || stored === 'true' || stored === dailyQuestId) {
+        return true;
+      }
+    } catch {
+      // Storage unavailable
+    }
+  }
+
+  if (memories && memories.length > 0) {
+    const matching = memories.some((m) => {
+      if (!m.completedAt) return false;
+      const memDateKey = m.completedAt.slice(0, 10);
+      if (memDateKey !== dateKey) return false;
+      return (
+        m.id === dailyQuestId ||
+        (m as unknown as { questId?: string }).questId === dailyQuestId ||
+        (m as unknown as { activityId?: string }).activityId === dailyQuestId
+      );
+    });
+    if (matching) return true;
+  }
+
+  return false;
+}
+
+export function setDailyQuestCompleted(dailyQuestId: string, date: Date = new Date()): void {
+  const dateKey = getLocalDateKey(date);
+  const storageKey = `unplugged_daily_quest_completed_${dateKey}`;
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem(storageKey, dailyQuestId);
+    } catch {
+      // Storage unavailable
+    }
+  }
+}
+
+export function pickStopScrollingQuest(
+  activities: Activity[],
+  excludeId?: string | null,
+  randomFn: () => number = Math.random,
+): Activity | null {
+  if (!activities || activities.length === 0) return null;
+
+  // Very Quick: durationMinutes <= 10
+  const veryQuick = activities.filter((a) => a.durationMinutes <= 10);
+  const targetPool = veryQuick.length > 0 ? veryQuick : activities;
+
+  // Prefer zero-gear quests if any match
+  const zeroGear = targetPool.filter((a) => isZeroGearQuest(a));
+  const candidatePool = zeroGear.length > 0 ? zeroGear : targetPool;
+
+  const filtered =
+    excludeId && candidatePool.length > 1
+      ? candidatePool.filter((a) => a.id !== excludeId)
+      : candidatePool;
+
+  const finalPool = filtered.length > 0 ? filtered : candidatePool;
+  const index = Math.min(finalPool.length - 1, Math.floor(randomFn() * finalPool.length));
+  return finalPool[index] ?? null;
+}
+

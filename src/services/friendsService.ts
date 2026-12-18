@@ -605,29 +605,49 @@ export async function searchFirebasePublicProfiles(
   const colRef = collection(db, 'publicProfiles');
   const resultsMap = new Map<string, PublicProfile>();
 
+  const executeWithTimeout = async <T>(promise: Promise<T>, ms = 8000): Promise<T> => {
+    return Promise.race([
+      promise,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject(new Error('Search request timed out. Please check your connection.')), ms),
+      ),
+    ]);
+  };
+
   if (looksLikeFriendCode(trimmed)) {
     const code = normalizeFriendCodeInput(trimmed);
-    const codeSnap = await getDocs(query(colRef, where('friendCode', '==', code), limit(10)));
-    for (const d of codeSnap.docs) {
-      const normalized = normalizePublicProfile(d.id, d.data());
-      if (normalized && normalized.uid !== currentUid) {
-        resultsMap.set(normalized.uid, normalized);
+    try {
+      const codeSnap = await executeWithTimeout(
+        getDocs(query(colRef, where('friendCode', '==', code), limit(10))),
+      );
+      for (const d of codeSnap.docs) {
+        const normalized = normalizePublicProfile(d.id, d.data());
+        if (normalized && normalized.uid !== currentUid) {
+          resultsMap.set(normalized.uid, normalized);
+        }
       }
-    }
-    if (resultsMap.size > 0) {
-      return Array.from(resultsMap.values());
+      if (resultsMap.size > 0) {
+        return Array.from(resultsMap.values());
+      }
+    } catch {
+      // If exact where-clause fails, fall through to bounded scan
     }
   }
 
-  const allSnap = await getDocs(query(colRef, limit(250)));
-  const pool: PublicProfile[] = [];
-  for (const d of allSnap.docs) {
-    const normalized = normalizePublicProfile(d.id, d.data());
-    if (normalized) {
-      pool.push(normalized);
+  try {
+    const allSnap = await executeWithTimeout(getDocs(query(colRef, limit(250))));
+    const pool: PublicProfile[] = [];
+    for (const d of allSnap.docs) {
+      const normalized = normalizePublicProfile(d.id, d.data());
+      if (normalized) {
+        pool.push(normalized);
+      }
     }
+    return searchPublicProfiles(pool, trimmed, currentUid);
+  } catch (err) {
+    if (resultsMap.size > 0) return Array.from(resultsMap.values());
+    throw err;
   }
-  return searchPublicProfiles(pool, trimmed, currentUid);
 }
 
 export async function sendFirebaseFriendRequest(

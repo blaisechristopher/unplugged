@@ -105,7 +105,7 @@ export const FIELD_STAMPS: BadgeDefinition[] = [
 // 90 unique, all-ages, free activities (6 per Where × Vibe combination)
 export const BUILT_IN_ACTIVITIES: Activity[] = [
   // ============================================================================
-  // AT HOME — CREATIVE (6)
+  // AT HOME : CREATIVE (6)
   // ============================================================================
   {
     id: 'act-hc-1',
@@ -151,7 +151,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // AT HOME — COZY SOLO (6)
+  // AT HOME : COZY SOLO (6)
   // ============================================================================
   {
     id: 'act-hs-1',
@@ -176,7 +176,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-hs-4',
-    title: 'Sort through old photos, ticket stubs, or keepsakes and organize a memory box',
+    title: 'Build an epic indoor mini-golf hole or bowling lane using books, cups, and a soft ball',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 60,
@@ -197,7 +197,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // AT HOME — ACTIVE (6)
+  // AT HOME : ACTIVE (6)
   // ============================================================================
   {
     id: 'act-ha-1',
@@ -243,7 +243,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // AT HOME — OUTDOORS (6)
+  // AT HOME : OUTDOORS (6)
   // ============================================================================
   {
     id: 'act-ho-1',
@@ -289,7 +289,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // AT HOME — SOCIAL (6)
+  // AT HOME : SOCIAL (6)
   // ============================================================================
   {
     id: 'act-hso-1',
@@ -335,7 +335,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WALK / BIKE — OUTDOORS (6)
+  // WALK / BIKE : OUTDOORS (6)
   // ============================================================================
   {
     id: 'act-wo-1',
@@ -381,7 +381,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WALK / BIKE — ACTIVE (6)
+  // WALK / BIKE : ACTIVE (6)
   // ============================================================================
   {
     id: 'act-wa-1',
@@ -427,7 +427,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WALK / BIKE — CREATIVE (6)
+  // WALK / BIKE : CREATIVE (6)
   // ============================================================================
   {
     id: 'act-wc-1',
@@ -473,7 +473,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WALK / BIKE — COZY SOLO (6)
+  // WALK / BIKE : COZY SOLO (6)
   // ============================================================================
   {
     id: 'act-ws-1',
@@ -519,7 +519,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WALK / BIKE — SOCIAL (6)
+  // WALK / BIKE : SOCIAL (6)
   // ============================================================================
   {
     id: 'act-wso-1',
@@ -544,7 +544,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-wso-4',
-    title: 'Organize an easy neighborhood trash-pickup walk with a pair of gloves and a bag',
+    title: 'Take a neighborhood scavenger walk to spot a fire hydrant, a yellow door, and three different dog breeds',
     where: 'Outside',
     vibe: 'Social',
     durationMinutes: 45,
@@ -565,7 +565,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WITH FRIENDS — SOCIAL (6)
+  // WITH FRIENDS : SOCIAL (6)
   // ============================================================================
   {
     id: 'act-fs-1',
@@ -611,7 +611,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WITH FRIENDS — CREATIVE (6)
+  // WITH FRIENDS : CREATIVE (6)
   // ============================================================================
   {
     id: 'act-fc-1',
@@ -657,7 +657,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WITH FRIENDS — ACTIVE (6)
+  // WITH FRIENDS : ACTIVE (6)
   // ============================================================================
   {
     id: 'act-fa-1',
@@ -703,7 +703,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WITH FRIENDS — OUTDOORS (6)
+  // WITH FRIENDS : OUTDOORS (6)
   // ============================================================================
   {
     id: 'act-fo-1',
@@ -749,7 +749,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // WITH FRIENDS — COZY SOLO / PARALLEL QUIET HANGOUT (6)
+  // WITH FRIENDS : COZY SOLO / PARALLEL QUIET HANGOUT (6)
   // ============================================================================
   {
     id: 'act-fcs-1',
@@ -795,7 +795,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // VERY QUICK (5–10 MIN) QUESTS — 1 PER WHERE × VIBE COMBINATION (15)
+  // VERY QUICK (5-10 MIN) QUESTS : 1 PER WHERE × VIBE COMBINATION (15)
   // ============================================================================
   {
     id: 'act-vq-hc',
@@ -904,9 +904,9 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // CURATED EXPANSION PACK — 100 EXTRA ALL-AGES, FREE, ZERO-SCREEN QUESTS
+  // CURATED EXPANSION PACK : 100 EXTRA ALL-AGES, FREE, ZERO-SCREEN QUESTS
   // ============================================================================
-  // At Home — Creative (7)
+  // At Home : Creative (7)
   {
     id: 'act-2-1',
     title: 'Design a personal heraldry crest or stamp on paper that symbolizes three things you love',
@@ -957,7 +957,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // At Home — Cozy Solo (7)
+  // At Home : Cozy Solo (7)
   {
     id: 'act-2-8',
     title: 'Steep a mug of tea or warm cider, wrap up in a blanket, and watch steam or sunlight drift across the room',
@@ -1002,13 +1002,13 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-14',
-    title: 'Crack open a window for fresh air, sit still for 8 minutes, and count slow breaths without checking the clock',
+    title: 'Try the spoon-on-nose balance challenge: see if you can balance a metal teaspoon on the tip of your nose for 30 seconds',
     where: 'At Home',
     vibe: 'Cozy Solo',
     durationMinutes: 8,
   },
 
-  // At Home — Active (7)
+  // At Home : Active (7)
   {
     id: 'act-2-15',
     title: 'Learn to juggle two rolled-up socks cleanly with one hand before trying a three-sock cascade',
@@ -1059,10 +1059,10 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 25,
   },
 
-  // At Home — Outdoors (6)
+  // At Home : Outdoors (6)
   {
     id: 'act-2-22',
-    title: 'Step onto backyard grass or cool porch stone barefoot for 10 quiet minutes of grounding',
+    title: 'Do a backyard pebble-target challenge: set up an empty mug on the grass and try to toss three pebbles into it from 10 feet away',
     where: 'At Home',
     vibe: 'Outdoors',
     durationMinutes: 10,
@@ -1103,7 +1103,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // At Home — Social (7)
+  // At Home : Social (7)
   {
     id: 'act-2-28',
     title: 'Hold a friendly kitchen-table snack battle using three surprise pantry ingredients picked at random',
@@ -1154,7 +1154,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 35,
   },
 
-  // Walk / Bike — Outdoors (7)
+  // Walk / Bike : Outdoors (7)
   {
     id: 'act-2-35',
     title: 'Go on a coin-flip walk: toss a coin at every corner (heads left, tails right) and explore where it leads',
@@ -1205,7 +1205,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // Walk / Bike — Active (7)
+  // Walk / Bike : Active (7)
   {
     id: 'act-2-42',
     title: 'Practice slow-speed bike figure-eights and tight balance turns along a quiet paved park path',
@@ -1256,7 +1256,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // Walk / Bike — Creative (7)
+  // Walk / Bike : Creative (7)
   {
     id: 'act-2-49',
     title: 'Walk the block spotting hidden alphabet letters in tree branches, fence shadows, and stone cracks from A to M',
@@ -1307,7 +1307,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // Walk / Bike — Cozy Solo (6)
+  // Walk / Bike : Cozy Solo (6)
   {
     id: 'act-2-56',
     title: 'Stroll to a peaceful public garden or plaza bench with a pocket notebook and list five curiosities you want to explore',
@@ -1351,7 +1351,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 25,
   },
 
-  // Walk / Bike — Social (6)
+  // Walk / Bike : Social (6)
   {
     id: 'act-2-62',
     title: 'Invite a friend on a phone-free neighborhood Little Free Library and community-garden safari on foot',
@@ -1395,7 +1395,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // With Friends — Social (7)
+  // With Friends : Social (7)
   {
     id: 'act-2-68',
     title: 'Play "Plot-Twist Story Circle" where every time someone claps, the speaker must invent a sudden twist',
@@ -1446,7 +1446,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 25,
   },
 
-  // With Friends — Creative (7)
+  // With Friends : Creative (7)
   {
     id: 'act-2-75',
     title: 'Run a 12-panel comic relay where each friend draws one funny panel and passes the page',
@@ -1456,7 +1456,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-76',
-    title: 'Sculpt miniature creatures or tiny bowls together out of aluminum foil or homemade salt-and-flour dough',
+    title: 'Play the Blind Drawing challenge: take turns drawing a mystery object on paper while keeping your eyes shut while friends guess',
     where: 'With Friends',
     vibe: 'Creative',
     durationMinutes: 20,
@@ -1497,7 +1497,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 25,
   },
 
-  // With Friends — Active (7)
+  // With Friends : Active (7)
   {
     id: 'act-2-82',
     title: 'Play "Keepy-Uppy" with a balloon or soft beach ball across the room or lawn and chase 100 unbroken touches',
@@ -1548,7 +1548,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 35,
   },
 
-  // With Friends — Outdoors (6)
+  // With Friends : Outdoors (6)
   {
     id: 'act-2-89',
     title: 'Spread a picnic blanket at golden hour with a deck of cards while phones stay zipped inside backpacks',
@@ -1592,7 +1592,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 25,
   },
 
-  // With Friends — Cozy Solo (parallel quiet hangout, 6)
+  // With Friends : Cozy Solo (parallel quiet hangout, 6)
   {
     id: 'act-2-95',
     title: 'Host a sunlit porch sketching or coloring-book hour together with iced tea and gentle vinyl music',
@@ -1623,7 +1623,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-2-99',
-    title: 'Sit around the table mending loose buttons, darning socks, or braiding yarn while chatting softly over cocoa',
+    title: 'Play the 20-Coin Table Slide game: flick coins across the table trying to stop them as close to the far edge as possible without falling',
     where: 'With Friends',
     vibe: 'Cozy Solo',
     durationMinutes: 30,
@@ -1637,9 +1637,9 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
 
   // ============================================================================
-  // CURATED BONUS PACK — 45 MORE ALL-AGES, FREE, ZERO-SCREEN QUESTS (250 TOTAL)
+  // CURATED BONUS PACK : 45 MORE ALL-AGES, FREE, ZERO-SCREEN QUESTS (250 TOTAL)
   // ============================================================================
-  // At Home — Creative (3)
+  // At Home : Creative (3)
   {
     id: 'act-3-1',
     title: 'Fold a tiny 8-page pocket booklet from one sheet of printer paper and fill it with micro-sketches',
@@ -1662,7 +1662,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // At Home — Cozy Solo (3)
+  // At Home : Cozy Solo (3)
   {
     id: 'act-3-4',
     title: 'Make a cup of warm spiced milk or herbal tea and read a magazine or book by natural window light',
@@ -1685,7 +1685,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 45,
   },
 
-  // At Home — Active (3)
+  // At Home : Active (3)
   {
     id: 'act-3-7',
     title: 'Practice standing balance holds, like tree pose and eyes-closed single-leg balance, to sharpen focus',
@@ -1708,7 +1708,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // At Home — Outdoors (3)
+  // At Home : Outdoors (3)
   {
     id: 'act-3-10',
     title: 'Sit on a porch step or open sill with a sketchbook and draw the silhouettes of nearby roofs and branches',
@@ -1731,7 +1731,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // At Home — Social (3)
+  // At Home : Social (3)
   {
     id: 'act-3-13',
     title: 'Play "20 Questions" aloud at the kitchen table where one person picks a mystery object while everyone narrows it down',
@@ -1754,7 +1754,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // Outside — Outdoors (3)
+  // Outside : Outdoors (3)
   {
     id: 'act-3-16',
     title: 'Walk to a park pond or footbridge and watch turtles, ducks, or minnows go about their afternoon',
@@ -1777,7 +1777,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // Outside — Active (3)
+  // Outside : Active (3)
   {
     id: 'act-3-19',
     title: 'Bike or jog to the nearest open hill, climb up twice, and coast down catching your breath',
@@ -1800,7 +1800,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // Outside — Creative (3)
+  // Outside : Creative (3)
   {
     id: 'act-3-22',
     title: 'Collect five fallen petals, grass blades, and seed pods on a walk to arrange a tiny trailside pattern',
@@ -1823,7 +1823,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // Outside — Cozy Solo (3)
+  // Outside : Cozy Solo (3)
   {
     id: 'act-3-25',
     title: 'Bring a folded jacket or cushion to a sunlit park lawn and read a paperback leaning against a tree trunk',
@@ -1846,7 +1846,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // Outside — Social (3)
+  // Outside : Social (3)
   {
     id: 'act-3-28',
     title: 'Walk with a friend to spot the weirdest or coolest front-yard sculpture, garden gnome, or mural in three blocks',
@@ -1869,7 +1869,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 60,
   },
 
-  // With Friends — Social (3)
+  // With Friends : Social (3)
   {
     id: 'act-3-31',
     title: 'Play "Contact" or rapid word-association rounds aloud on the couch or porch',
@@ -1892,7 +1892,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // With Friends — Creative (3)
+  // With Friends : Creative (3)
   {
     id: 'act-3-34',
     title: 'Tear shapes out of colored scrap paper together to build goofy monster portraits without drawing a single line',
@@ -1915,7 +1915,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 10,
   },
 
-  // With Friends — Active (3)
+  // With Friends : Active (3)
   {
     id: 'act-3-37',
     title: 'Set up a living-room or lawn bowling lane using empty plastic bottles and a rolled sock or tennis ball',
@@ -1938,7 +1938,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 60,
   },
 
-  // With Friends — Outdoors (3)
+  // With Friends : Outdoors (3)
   {
     id: 'act-3-40',
     title: 'Bring magnifying glasses or pocket notebooks to a park meadow for a friendly backyard bug-and-bloom survey',
@@ -1961,7 +1961,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
     durationMinutes: 15,
   },
 
-  // With Friends — Cozy Solo (3)
+  // With Friends : Cozy Solo (3)
   {
     id: 'act-3-43',
     title: 'Sit side-by-side on porch chairs doing paper word searches, crosswords, or logic puzzles over lemonade',
@@ -1978,7 +1978,7 @@ export const BUILT_IN_ACTIVITIES: Activity[] = [
   },
   {
     id: 'act-3-45',
-    title: 'Curl up on blankets with hot drinks for an hour-long quiet crafting circle with knitting, origami, or coloring',
+    title: 'Host a tabletop paper airplane Olympics: compete in farthest distance, sharpest loop-de-loop, and closest landing to a coaster target',
     where: 'With Friends',
     vibe: 'Cozy Solo',
     durationMinutes: 60,

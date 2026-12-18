@@ -83,6 +83,26 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [gyms, setGyms] = useState<OutpostGym[]>([]);
   const [gymRecords, setGymRecords] = useState<Record<string, GymPublicRecord>>({});
   const [selectedGym, setSelectedGym] = useState<OutpostGym | null>(null);
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      setLocatingGps(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setLocatingGps(false);
+          setCenter({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: 'Your Location',
+          });
+        },
+        () => {
+          setLocatingGps(false);
+        },
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
+      );
+    }
+  }, []);
   const [modalGym, setModalGym] = useState<OutpostGym | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<'All' | GymCategory>('All');
   const [loadingGyms, setLoadingGyms] = useState(true);
@@ -238,7 +258,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             className="font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-[#1C1B18]"
             style={{ textWrap: 'balance' }}
           >
-            Local Outpost Gyms
+            Local Outposts
           </h1>
           <p className="text-sm sm:text-base text-[#6E6A63] max-w-2xl">
             Discover public parks, libraries, museums, trails, and overlooks nearby, and complete an unplugged Outpost Quest to claim collectible Landmark Stamps.
@@ -272,7 +292,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               className="min-h-[46px] px-4 py-2 rounded-xl bg-[#D96B43] hover:bg-[#c55d37] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60 shrink-0"
             >
               <LocateFixed className="w-4 h-4" />
-              <span>{locatingGps ? 'Locating...' : 'Find Gyms Near Me'}</span>
+              <span>{locatingGps ? 'Locating...' : 'Find Outposts Near Me'}</span>
             </motion.button>
 
             <form onSubmit={handleCitySearch} className="flex items-center gap-2 flex-1">
